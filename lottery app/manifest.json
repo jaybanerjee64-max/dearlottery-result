@@ -1,0 +1,18 @@
+{
+  "name": "Today's Lottery Result",
+  "short_name": "Lottery Result",
+  "description": "Check daily Morning, Evening, and Night lottery results, bumper draws, and ticket numbers.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0b2478",
+  "theme_color": "#0b2478",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
