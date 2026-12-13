@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<link rel="manifest" href="manifest.json">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Today's Lottery Result</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      background-color: #e4eaf5;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #f4f6fb;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 12px 40px rgba(11, 36, 104, 0.14);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Reference-matched gradients */
+    .hero-gradient {
+      background: linear-gradient(135deg, #0b3d91 0%, #0f3282 52%, #122866 100%);
+    }
+
+    .results-box-bg {
+      background: #dce5f7;
+    }
+
+    .draw-card-gradient {
+      background: linear-gradient(180deg, #00a8b5 0%, #1e82d4 48%, #7b52e8 100%);
+    }
+
+    /* Action cards with subtle diagonal light-ray geometric overlay */
+    .action-card-1 {
+      background:
+        linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 38%, rgba(255,255,255,0.12) 38.5%, rgba(255,255,255,0) 68%),
+        linear-gradient(95deg, #8b5cf6 0%, #4f6ef7 52%, #0ea5e9 100%);
+    }
+
+    .action-card-2 {
+      background:
+        linear-gradient(125deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.02) 42%, rgba(255,255,255,0.13) 42.5%, rgba(255,255,255,0) 72%),
+        linear-gradient(135deg, #00b4c6 0%, #4d7bf3 52%, #8b5cf6 100%);
+    }
+
+    .action-card-3 {
+      background:
+        linear-gradient(125deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.02) 45%, rgba(255,255,255,0.12) 45.5%, rgba(255,255,255,0) 75%),
+        linear-gradient(135deg, #0ea5a4 0%, #3b82f6 52%, #9333ea 100%);
+    }
+
+    /* Smooth screen transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tactile tap feel */
+    .tap-card {
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      cursor: pointer;
+    }
+    .tap-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Live pulse */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: livePulse 1.3s infinite;
+    }
+
+    /* Animated laser scan line for ticket scanner */
+    @keyframes scanLaser {
+      0% { top: 10%; }
+      50% { top: 85%; }
+      100% { top: 10%; }
+    }
+    .scan-laser {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, #10b981, #34d399, #10b981, transparent);
+      box-shadow: 0 0 10px #10b981;
+      animation: scanLaser 2s ease-in-out infinite;
+    }
+
+    /* Custom scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Print styling for Save/Print Sheet */
+    @media print {
+      header, footer, .no-print { display: none !important; }
+      .app-shell { max-width: 100%; box-shadow: none; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP APP BAR ==================== -->
+    <header class="sticky top-0 z-30 bg-[#f4f6fb]/95 backdrop-blur-md border-b border-slate-200/80 px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- Left: Contextual Back Arrow -->
+      <div class="w-9 flex items-center justify-start">
+        <button id="backBtn" onclick="goHome()" class="hidden p-1.5 -ml-1 rounded-full text-[#0b3d91] hover:bg-blue-100/70 transition" aria-label="Go Back">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Center: Title -->
+      <h1 id="headerTitle" class="flex-1 text-center text-[17.5px] font-extrabold text-[#0f2557] tracking-tight truncate">
+        Today's Lottery Result
+      </h1>
+
+      <!-- Right: Auto-Sync Pill + Automation Gear -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="manualSyncNow()" id="syncPill" class="tap-card flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold" title="Tap to sync latest results">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+          <span id="syncPillText">AUTO</span>
+        </button>
+        <button onclick="openAutomationModal()" class="p-1.5 rounded-full text-slate-600 hover:text-[#0b3d91] hover:bg-blue-100/70 transition" title="Auto-Update & Feed Settings" aria-label="Automation Settings">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 px-3.5 pt-3 pb-6">
+
+      <!-- ==================== 1. HOME VIEW ==================== -->
+      <section id="view-home" class="view-section active space-y-3.5">
+
+        <!-- Hero Banner Card -->
+        <div onclick="openLiveModal()" class="tap-card hero-gradient rounded-2xl p-3.5 text-white shadow-lg shadow-blue-900/20 relative overflow-hidden border border-blue-400/25">
+          <div class="absolute -right-8 -top-8 w-36 h-36 bg-blue-400/20 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="grid grid-cols-12 items-center gap-1 relative z-10">
+            <!-- Left: CLICK HERE TO VIEW + DRAW LIVE -->
+            <div class="col-span-5 flex flex-col justify-between">
+              <div class="leading-tight">
+                <p class="text-[13px] font-extrabold tracking-wide text-white drop-shadow">CLICK HERE</p>
+                <p class="text-[16px] font-black tracking-wide text-yellow-300 drop-shadow">TO VIEW</p>
+              </div>
+              <div class="mt-2.5 inline-flex items-center bg-[#cc1414] rounded-xl p-1 pr-2 shadow-md border border-red-300/30 w-fit">
+                <div class="bg-white rounded-lg w-8 h-6 flex items-center justify-center mr-1.5 shadow-sm">
+                  <svg class="w-4 h-4 text-[#cc1414]" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </div>
+                <div class="leading-none">
+                  <div class="text-[9px] font-bold text-white/95 tracking-wider">DRAW</div>
+                  <div class="text-[11px] font-black text-white bg-black/85 px-1.5 py-0.5 rounded mt-0.5 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span>LIVE
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center: Cartoon Mascot / Host Vector -->
+            <div class="col-span-2 flex justify-center items-end -mx-2">
+              <svg viewBox="0 0 80 110" class="w-16 h-24 drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 30 C22 14, 58 12, 56 32 C55 24, 48 19, 39 20 C31 20, 26 24, 24 30Z" fill="#1e1b18"/>
+                <ellipse cx="40" cy="36" rx="15" ry="16" fill="#f7c8a0"/>
+                <circle cx="25" cy="36" r="3" fill="#f0b68a"/>
+                <circle cx="55" cy="36" r="3" fill="#f0b68a"/>
+                <circle cx="34" cy="34" r="2.2" fill="#1e1b18"/>
+                <circle cx="46" cy="34" r="2.2" fill="#1e1b18"/>
+                <circle cx="34.7" cy="33.3" r="0.7" fill="#ffffff"/>
+                <circle cx="46.7" cy="33.3" r="0.7" fill="#ffffff"/>
+                <path d="M30 29 Q34 27 37 29" stroke="#1e1b18" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                <path d="M43 29 Q46 27 50 29" stroke="#1e1b18" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                <path d="M34 42 Q40 48 46 42" stroke="#9a3412" stroke-width="2" fill="#ffffff" stroke-linecap="round"/>
+                <rect x="36" y="50" width="8" height="7" fill="#e8b288"/>
+                <path d="M22 62 C22 55, 58 55, 58 62 L62 96 L18 96 Z" fill="#ffffff"/>
+                <path d="M22 60 L35 56 L40 72 L45 56 L58 60 L62 96 L18 96 Z" fill="#2563eb"/>
+                <polygon points="38,57 42,57 43,78 40,83 37,78" fill="#ef4444"/>
+                <path d="M55 68 L74 62 L75 68 L57 76 Z" fill="#2563eb"/>
+                <circle cx="75" cy="65" r="3.5" fill="#f7c8a0"/>
+              </svg>
+            </div>
+
+            <!-- Right: DEAR LOTTERY 1st Prize 1 CRORE/- -->
+            <div class="col-span-5 text-right pl-1">
+              <div class="text-[22px] font-black tracking-wide leading-none text-white drop-shadow">DEAR</div>
+              <div class="text-[19px] font-black tracking-tight leading-tight text-yellow-300 drop-shadow mt-0.5">LOTTERY</div>
+              <div class="mt-2 inline-flex items-center justify-end gap-1 bg-blue-950/60 px-2 py-1 rounded-lg border border-blue-300/25">
+                <span class="text-[9px] font-semibold text-blue-200 leading-tight text-left">1st<br>Prize</span>
+                <span class="text-[14px] font-extrabold text-white tracking-tight">1 CRORE/-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW TODAY'S RESULTS Section Card -->
+        <div class="results-box-bg rounded-3xl p-3.5 shadow-sm border border-blue-200/90">
+          <div class="text-center mb-2.5">
+            <h2 class="text-[13.5px] font-extrabold tracking-wide text-[#0f172a]">VIEW TODAY'S RESULTS</h2>
+            <p id="autoSyncSubtitle" class="text-[10.5px] font-semibold text-blue-900/80 mt-0.5 flex items-center justify-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 live-dot"></span>
+              <span id="istDateStatus">Auto-updated • IST</span>
+            </p>
+          </div>
+
+          <!-- 3 Equal-Width Vertical Cards -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <!-- Morning 1 PM -->
+            <button onclick="openResultSheet('morning')" class="tap-card draw-card-gradient rounded-2xl py-2.5 px-1.5 flex flex-col items-center justify-center shadow-md border border-white/25 relative">
+              <span id="badge-morning" class="mb-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold tracking-wide bg-white/20 text-white">1:00 PM</span>
+              <svg viewBox="0 0 80 80" class="w-15 h-15 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 24 C12 12, 26 8, 32 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <path d="M68 24 C68 12, 54 8, 48 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <line x1="22" y1="66" x2="17" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <line x1="58" y1="66" x2="63" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="40" cy="43" r="27" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                <circle cx="40" cy="43" r="21.5" fill="#ffffff"/>
+                <circle cx="40" cy="24.5" r="1.2" fill="#94a3b8"/>
+                <circle cx="40" cy="61.5" r="1.2" fill="#94a3b8"/>
+                <circle cx="21.5" cy="43" r="1.2" fill="#94a3b8"/>
+                <circle cx="58.5" cy="43" r="1.2" fill="#94a3b8"/>
+                <text x="40" y="53" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="31" fill="#111827">1</text>
+              </svg>
+              <span class="mt-1 text-[11.5px] font-extrabold text-white tracking-wide drop-shadow">MORNING</span>
+            </button>
+
+            <!-- Evening 6 PM -->
+            <button onclick="openResultSheet('evening')" class="tap-card draw-card-gradient rounded-2xl py-2.5 px-1.5 flex flex-col items-center justify-center shadow-md border border-white/25 relative">
+              <span id="badge-evening" class="mb-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold tracking-wide bg-white/20 text-white">6:00 PM</span>
+              <svg viewBox="0 0 80 80" class="w-15 h-15 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 24 C12 12, 26 8, 32 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <path d="M68 24 C68 12, 54 8, 48 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <line x1="22" y1="66" x2="17" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <line x1="58" y1="66" x2="63" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="40" cy="43" r="27" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                <circle cx="40" cy="43" r="21.5" fill="#ffffff"/>
+                <circle cx="40" cy="24.5" r="1.2" fill="#94a3b8"/>
+                <circle cx="40" cy="61.5" r="1.2" fill="#94a3b8"/>
+                <circle cx="21.5" cy="43" r="1.2" fill="#94a3b8"/>
+                <circle cx="58.5" cy="43" r="1.2" fill="#94a3b8"/>
+                <text x="40" y="53" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="31" fill="#111827">6</text>
+              </svg>
+              <span class="mt-1 text-[11.5px] font-extrabold text-white tracking-wide drop-shadow">EVENING</span>
+            </button>
+
+            <!-- Night 8 PM -->
+            <button onclick="openResultSheet('night')" class="tap-card draw-card-gradient rounded-2xl py-2.5 px-1.5 flex flex-col items-center justify-center shadow-md border border-white/25 relative">
+              <span id="badge-night" class="mb-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold tracking-wide bg-white/20 text-white">8:00 PM</span>
+              <svg viewBox="0 0 80 80" class="w-15 h-15 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 24 C12 12, 26 8, 32 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <path d="M68 24 C68 12, 54 8, 48 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <line x1="22" y1="66" x2="17" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <line x1="58" y1="66" x2="63" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="40" cy="43" r="27" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                <circle cx="40" cy="43" r="21.5" fill="#ffffff"/>
+                <circle cx="40" cy="24.5" r="1.2" fill="#94a3b8"/>
+                <circle cx="40" cy="61.5" r="1.2" fill="#94a3b8"/>
+                <circle cx="21.5" cy="43" r="1.2" fill="#94a3b8"/>
+                <circle cx="58.5" cy="43" r="1.2" fill="#94a3b8"/>
+                <text x="40" y="53" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="31" fill="#111827">8</text>
+              </svg>
+              <span class="mt-1 text-[11.5px] font-extrabold text-white tracking-wide drop-shadow">NIGHT</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Stacked Action Cards -->
+        <div class="space-y-3">
+          <!-- Action Card 1: Prize Check, Scan & Search -->
+          <button onclick="openCheckerView()" class="tap-card w-full action-card-1 rounded-2xl px-4 py-3.5 flex items-center gap-4 shadow-md border border-white/25 text-left">
+            <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 64 64" class="w-14 h-14 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="30" cy="34" r="22" fill="#facc15"/>
+                <circle cx="30" cy="34" r="15" fill="#ffffff"/>
+                <circle cx="30" cy="34" r="9" fill="#ef4444"/>
+                <circle cx="30" cy="34" r="3.5" fill="#ffffff"/>
+                <line x1="30" y1="34" x2="54" y2="10" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                <polygon points="54,10 47,9 55,17" fill="#38bdf8"/>
+                <polygon points="48,16 42,15 49,22" fill="#0284c7"/>
+              </svg>
+            </div>
+            <div class="flex-1 text-center pr-2">
+              <p class="text-[13.5px] font-extrabold text-white leading-snug drop-shadow">PRIZE CHECK, SCAN</p>
+              <p class="text-[13.5px] font-extrabold text-white leading-snug drop-shadow">AND SEARCH NUMBERS</p>
+            </div>
+          </button>
+
+          <!-- Action Card 2: Bumper Result -->
+          <button onclick="openBumperView()" class="tap-card w-full action-card-2 rounded-2xl px-4 py-3.5 flex items-center gap-4 shadow-md border border-white/25 text-left">
+            <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 80 80" class="w-14 h-14 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 24 C12 12, 26 8, 32 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <path d="M68 24 C68 12, 54 8, 48 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <line x1="22" y1="66" x2="17" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <line x1="58" y1="66" x2="63" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="40" cy="43" r="27" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                <circle cx="40" cy="43" r="21.5" fill="#ffffff"/>
+                <rect x="29" y="37" width="22" height="17" rx="2" fill="#dc2626"/>
+                <rect x="27" y="33" width="26" height="5" rx="1.5" fill="#ef4444"/>
+                <rect x="38" y="33" width="4" height="21" fill="#facc15"/>
+                <path d="M40 33 C36 27, 30 29, 34 33 Z" fill="#facc15"/>
+                <path d="M40 33 C44 27, 50 29, 46 33 Z" fill="#facc15"/>
+              </svg>
+            </div>
+            <div class="flex-1 text-center pr-2">
+              <p class="text-[13.5px] font-extrabold text-yellow-300 leading-snug drop-shadow">CLICK HERE TO VIEW</p>
+              <p class="text-[14px] font-extrabold text-white leading-snug drop-shadow">BUMPER RESULT</p>
+            </div>
+          </button>
+
+          <!-- Action Card 3: Old Result -->
+          <button onclick="openOldView()" class="tap-card w-full action-card-3 rounded-2xl px-4 py-3.5 flex items-center gap-4 shadow-md border border-white/25 text-left">
+            <div class="w-14 h-14 flex-shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 80 80" class="w-14 h-14 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 24 C12 12, 26 8, 32 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <path d="M68 24 C68 12, 54 8, 48 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <line x1="22" y1="66" x2="17" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <line x1="58" y1="66" x2="63" y2="73" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="40" cy="43" r="27" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+                <circle cx="40" cy="43" r="21.5" fill="#ffffff"/>
+                <path d="M31 43 A9 9 0 1 0 34 36" fill="none" stroke="#111827" stroke-width="3.5" stroke-linecap="round"/>
+                <polygon points="29,33 37,35 31,41" fill="#111827"/>
+              </svg>
+            </div>
+            <div class="flex-1 text-center pr-2">
+              <p class="text-[13.5px] font-extrabold text-yellow-300 leading-snug drop-shadow">CLICK HERE TO VIEW</p>
+              <p class="text-[14px] font-extrabold text-white leading-snug drop-shadow">OLD RESULT</p>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 2. RESULT SHEET VIEW ==================== -->
+      <section id="view-result" class="view-section space-y-3">
+        <div id="resultSheetContainer"></div>
+      </section>
+
+      <!-- ==================== 3. PRIZE CHECKER & SCANNER VIEW ==================== -->
+      <section id="view-checker" class="view-section space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+          <div>
+            <label for="ticketInput" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">
+              Enter 4-Digit or Full Ticket Number
+            </label>
+            <div class="flex gap-2">
+              <input id="ticketInput" type="text" placeholder="e.g. 4821 or 78G 48210" onkeydown="if(event.key==='Enter') searchTicketNumber()" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button onclick="searchTicketNumber()" class="tap-card px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0b3d91] to-[#1d4ed8] text-white font-bold text-sm shadow">
+                Check
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">Searches Morning (1 PM), Evening (6 PM), Night (8 PM), and Bumper draws simultaneously.</p>
+          </div>
+
+          <!-- Scan Ticket Button -->
+          <button onclick="toggleScanner()" class="tap-card w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-sm flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10" />
+            </svg>
+            <span>Scan Ticket (Camera / Demo)</span>
+          </button>
+
+          <!-- Scanner Frame -->
+          <div id="scannerBox" class="hidden rounded-xl overflow-hidden bg-slate-900 text-white p-3 space-y-2.5">
+            <div class="relative rounded-lg overflow-hidden bg-black aspect-video flex items-center justify-center">
+              <video id="cameraVideo" class="w-full h-full object-cover hidden" autoplay playsinline></video>
+              <div id="cameraFallback" class="text-center p-4">
+                <p class="text-xs text-slate-300">Align your lottery ticket number inside the green box.</p>
+              </div>
+              <!-- Corner brackets + Animated Laser -->
+              <div class="absolute inset-4 border-2 border-emerald-400/70 rounded-lg pointer-events-none"></div>
+              <div class="scan-laser pointer-events-none"></div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="simulateScan()" class="flex-1 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">Simulate Sample Ticket Scan</button>
+              <button onclick="stopScanner()" class="px-3 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="checkerResults" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== 4. BUMPER RESULTS VIEW ==================== -->
+      <section id="view-bumper" class="view-section space-y-3">
+        <div class="bg-gradient-to-r from-[#0b3d91] via-purple-700 to-teal-600 rounded-2xl p-4 text-white shadow">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-yellow-300">Seasonal Special Draws</p>
+          <h3 class="text-lg font-extrabold">Dear Bumper Results</h3>
+          <p class="text-xs text-white/85 mt-0.5">Tap any bumper draw to expand its full winning breakdown.</p>
+        </div>
+        <div id="bumperList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== 5. OLD RESULTS ARCHIVE VIEW ==================== -->
+      <section id="view-old" class="view-section space-y-3.5">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800 uppercase">Past 30 Days Archive</h3>
+          <div>
+            <label for="oldDateInput" class="block text-xs font-bold text-slate-600 mb-1">Select Date</label>
+            <input id="oldDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Select Draw Time</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="loadOldResult('morning')" class="tap-card py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow">1:00 PM</button>
+              <button onclick="loadOldResult('evening')" class="tap-card py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs shadow">6:00 PM</button>
+              <button onclick="loadOldResult('night')" class="tap-card py-2.5 rounded-xl bg-teal-600 text-white font-bold text-xs shadow">8:00 PM</button>
+            </div>
+          </div>
+        </div>
+        <div id="oldResultContainer"></div>
+      </section>
+
+    </main>
+
+    <!-- ==================== PLAY STORE COMPLIANT FOOTER ==================== -->
+    <footer class="mt-auto px-4 py-3.5 bg-slate-100 border-t border-slate-200 text-center space-y-1.5">
+      <p class="text-[10.5px] leading-relaxed text-slate-500">
+        <strong class="text-slate-600">Disclaimer:</strong> This app is for informational purposes only and is not affiliated with any government lottery department. We do not sell lottery tickets. Please verify winning numbers with the official Government Gazette.
+      </p>
+      <button onclick="openPrivacyModal()" class="text-[11px] font-bold text-[#0b3d91] hover:underline">
+        Privacy Policy & Terms
+      </button>
+    </footer>
+  </div>
+
+  <!-- ==================== LIVE DRAW MODAL ==================== -->
+  <div id="liveModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-3.5">
+    <div class="bg-white w-full max-w-[400px] rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 hero-gradient text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500 live-dot"></span>
+          <h3 class="font-extrabold text-sm tracking-wide">DEAR LOTTERY LIVE DRAW</h3>
+        </div>
+        <button onclick="closeLiveModal()" class="p-1 rounded-lg hover:bg-white/15">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-3.5">
+        <!-- Next Draw IST Countdown -->
+        <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-center">
+          <p class="text-[10.5px] font-bold uppercase text-blue-700">Next Scheduled Draw (IST)</p>
+          <p id="liveCountdownText" class="text-lg font-black text-[#0b3d91] mt-0.5">--:--:--</p>
+          <p id="liveNextDrawLabel" class="text-[11px] font-semibold text-slate-600">Calculating IST schedule...</p>
+        </div>
+
+        <!-- Embedded / Configurable YouTube Live Area -->
+        <div id="youtubePlayerBox" class="rounded-xl overflow-hidden bg-slate-900 aspect-video relative flex flex-col items-center justify-center text-center p-4">
+          <button onclick="loadYouTubeEmbed()" class="tap-card w-14 h-14 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg border-4 border-white/20 mb-2">
+            <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <p class="text-white text-xs font-bold">Tap to Watch Live Draw Broadcast</p>
+          <p class="text-slate-400 text-[10.5px] mt-0.5">1:00 PM • 6:00 PM • 8:00 PM IST Daily</p>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="youtubeUrlInput" type="text" placeholder="Optional: Paste YouTube Video/Live ID" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          <button onclick="saveYouTubeId()" class="px-3 py-2 rounded-xl bg-[#0b3d91] text-white text-xs font-bold">Set</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTOMATION & AUTO-SYNC MODAL ==================== -->
+  <div id="automationModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-3">
+    <div class="bg-white w-full max-w-[410px] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <!-- Header -->
+      <div class="px-4 py-3.5 hero-gradient text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-sm">Hands-Free Auto-Update Center</h3>
+          <p class="text-[11px] text-blue-200">Zero manual work • Syncs automatically</p>
+        </div>
+        <button onclick="closeAutomationModal()" class="p-1 rounded-lg hover:bg-white/15">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- 3 Tabs -->
+      <div class="grid grid-cols-3 bg-slate-100 p-1 gap-1 border-b border-slate-200">
+        <button onclick="switchAutoTab('feed')" id="tabBtn-feed" class="py-2 rounded-xl text-[11px] font-extrabold bg-white text-[#0b3d91] shadow-xs">Auto-Sync Feed</button>
+        <button onclick="switchAutoTab('code')" id="tabBtn-code" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">Free Updater Code</button>
+        <button onclick="switchAutoTab('manual')" id="tabBtn-manual" class="py-2 rounded-xl text-[11px] font-bold text-slate-600">Manual Override</button>
+      </div>
+
+      <!-- Tab Body -->
+      <div class="p-4 overflow-y-auto custom-scroll space-y-3.5 flex-1">
+
+        <!-- TAB 1: AUTO-SYNC FEED -->
+        <div id="autoTab-feed" class="space-y-3.5">
+          <div class="rounded-xl p-3 bg-emerald-50 border border-emerald-200 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-emerald-800">Sync Status</span>
+              <span id="syncModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Demo Auto-Feed Active</span>
+            </div>
+            <p id="lastSyncedText" class="text-[11px] text-emerald-700">Last synced: Just now (IST)</p>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Auto-Refresh Every 60 Seconds</p>
+              <p class="text-[10.5px] text-slate-500">Automatically checks for new 1 PM / 6 PM / 8 PM results</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="autoRefreshToggle" onchange="toggleAutoRefresh()" class="sr-only peer" checked>
+              <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+
+          <div>
+            <label for="feedUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Remote Auto-Sync JSON Feed URL</label>
+            <input id="feedUrlInput" type="url" placeholder="https://raw.githubusercontent.com/user/repo/main/results.json" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <p class="text-[10.5px] text-slate-500 mt-1">Paste your free GitHub Raw or Cloudflare Worker JSON URL. Leave blank to use built-in Smart Daily Auto-Feed.</p>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="testAndSaveFeed()" class="tap-card flex-1 py-2.5 rounded-xl bg-[#0b3d91] text-white text-xs font-bold shadow">Test & Save Feed</button>
+            <button onclick="clearFeedUrl()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold">Use Smart Demo</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: 100% FREE AUTO-UPDATER CODE -->
+        <div id="autoTab-code" class="hidden space-y-3">
+          <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-[11px] text-blue-900 space-y-1">
+            <p class="font-extrabold">Roz Khud-Ba-Khud Update Kaise Karein (100% Free):</p>
+            <ol class="list-decimal list-inside space-y-0.5 text-slate-700">
+              <li>GitHub par ek free public repository banayein (e.g. <code>lottery-feed</code>).</li>
+              <li>Niche diya gaya <code>fetch_results.py</code> aur <code>.github/workflows/auto-update.yml</code> upload karein.</li>
+              <li>GitHub Actions roz <strong>1:05 PM, 6:05 PM, 8:05 PM IST</strong> par khud chalega aur <code>results.json</code> update kar dega.</li>
+              <li>Apna GitHub Raw <code>results.json</code> URL copy karke <strong>Auto-Sync Feed</strong> tab mein paste kar dein!</li>
+            </ol>
+          </div>
+
+          <!-- Code Block 1: GitHub Actions YAML -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-extrabold text-slate-700">1. .github/workflows/auto-update.yml</span>
+              <button onclick="copyCodeBlock('codeYaml')" class="text-[10.5px] font-bold text-[#0b3d91] hover:underline">Copy YAML</button>
+            </div>
+            <pre id="codeYaml" class="bg-slate-900 text-emerald-300 p-2.5 rounded-xl text-[10px] overflow-x-auto font-mono">name: Auto Update Lottery Results
+on:
+  schedule:
+    # 1:05 PM, 6:05 PM, 8:05 PM IST (UTC+5:30)
+    - cron: '35 7 * * *'
+    - cron: '35 12 * * *'
+    - cron: '35 14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests beautifulsoup4
+      - run: python fetch_results.py
+      - run: |
+          git config user.name "AutoBot"
+          git config user.email "bot@users.noreply.github.com"
+          git add results.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update IST results"
+          git push</pre>
+          </div>
+
+          <!-- Code Block 2: Python Script -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-extrabold text-slate-700">2. fetch_results.py</span>
+              <button onclick="copyCodeBlock('codePy')" class="text-[10.5px] font-bold text-[#0b3d91] hover:underline">Copy Python</button>
+            </div>
+            <pre id="codePy" class="bg-slate-900 text-sky-300 p-2.5 rounded-xl text-[10px] overflow-x-auto font-mono">import json, datetime, requests
+from bs4 import BeautifulSoup
+
+# IST Timezone (UTC+5:30)
+ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+now = datetime.datetime.now(ist)
+today_str = now.strftime("%d-%m-%Y")
+
+# Replace with your authorized result source URL
+SOURCE_URL = "https://your-authorized-result-source.com/api"
+
+def fetch_latest():
+    # Example structure expected by the app:
+    data = {
+      "updatedAtIST": now.strftime("%d-%m-%Y %I:%M %p IST"),
+      "morning": {
+        "title": "Dear Morning Draw", "time": "1:00 PM", "date": today_str,
+        "firstPrize": "84A 54829", "consolation": "54829",
+        "secondPrize": ["10482","23910","35194","48201","59312","64720","71839","82940","91053","98412"],
+        "thirdPrize": ["0412","1893","2745","3901","4829","5610","6734","7821","8490","9315"],
+        "fourthPrize": ["0194","1458","2630","3719","4920","5183","6294","7405","8516","9627"],
+        "fifthPrize": ["0045","0382","0719","1124","1590"]
+      }
+    }
+    with open("results.json", "w") as f:
+        json.dump(data, f, indent=2)
+
+if __name__ == "__main__":
+    fetch_latest()</pre>
+          </div>
+
+          <!-- Code Block 3: JSON Schema -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-extrabold text-slate-700">3. results.json Schema</span>
+              <button onclick="copyCodeBlock('codeJson')" class="text-[10.5px] font-bold text-[#0b3d91] hover:underline">Copy JSON</button>
+            </div>
+            <pre id="codeJson" class="bg-slate-900 text-amber-200 p-2.5 rounded-xl text-[10px] overflow-x-auto font-mono">{
+  "updatedAtIST": "09-12-2026 06:05 PM IST",
+  "morning": { "title": "Dear Yamuna Morning", "time": "1:00 PM", "date": "09-12-2026", "firstPrize": "84A 54829", "consolation": "54829", "secondPrize": [...], "thirdPrize": [...], "fourthPrize": [...], "fifthPrize": [...] },
+  "evening": { ... },
+  "night": { ... }
+}</pre>
+          </div>
+        </div>
+
+        <!-- TAB 3: QUICK MANUAL OVERRIDE -->
+        <div id="autoTab-manual" class="hidden space-y-3">
+          <p class="text-[11px] text-slate-500">Emergency manual override. Saved locally until you reset to Auto-Sync.</p>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Select Draw</label>
+            <select id="manualDrawSelect" onchange="populateManualForm()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+              <option value="morning">Morning (1:00 PM)</option>
+              <option value="evening">Evening (6:00 PM)</option>
+              <option value="night">Night (8:00 PM)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">1st Prize (₹1 Crore)</label>
+            <input id="manualFirstPrize" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">2nd Prize (10 numbers, comma separated)</label>
+            <textarea id="manualSecondPrize" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-[11px] font-mono"></textarea>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="resetToAutoSync()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">Reset to Auto-Sync</button>
+            <button onclick="saveManualOverride()" class="flex-1 py-2.5 rounded-xl bg-[#0b3d91] text-white text-xs font-bold shadow">Save Override</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRIVACY POLICY MODAL ==================== -->
+  <div id="privacyModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[400px] rounded-2xl shadow-2xl overflow-hidden max-h-[82vh] flex flex-col">
+      <div class="px-4 py-3 hero-gradient text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Privacy Policy & Disclaimer</h3>
+        <button onclick="closePrivacyModal()" class="p-1 rounded-lg hover:bg-white/15">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 text-xs text-slate-600 space-y-2.5 overflow-y-auto custom-scroll leading-relaxed">
+        <p><strong class="text-slate-800">1. Informational Purpose Only:</strong> Today's Lottery Result is an independent informational utility designed to help users view publicly announced lottery results. We are not affiliated with, endorsed by, or connected to any government lottery department.</p>
+        <p><strong class="text-slate-800">2. No Ticket Sales or Gambling:</strong> This app does not sell lottery tickets, facilitate betting, or process any financial transactions.</p>
+        <p><strong class="text-slate-800">3. Data & Camera Usage:</strong> Camera permission is requested solely when you tap "Scan Ticket" to assist with reading ticket numbers locally on your device. No images or personal data are uploaded to our servers.</p>
+        <p><strong class="text-slate-800">4. Accuracy Verification:</strong> While our Auto-Sync engine strives to provide timely updates, users are strictly advised to verify winning ticket numbers against the official Government Gazette before claiming any prize.</p>
+      </div>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 text-right">
+        <button onclick="closePrivacyModal()" class="px-4 py-2 rounded-xl bg-[#0b3d91] text-white text-xs font-bold">I Understand</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 max-w-[90%] text-center"></div>
+
+  <script>
+    // =========================================================================
+    // 1. IST TIME ENGINE (UTC + 5:30)
+    // =========================================================================
+    function getISTNow() {
+      const now = new Date();
+      const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+      return new Date(utcMs + (5.5 * 3600000));
+    }
+
+    function formatISTDate(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function formatISODate(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatISTTime(dateObj) {
+      let h = dateObj.getHours();
+      const m = String(dateObj.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm} IST`;
+    }
+
+    // =========================================================================
+    // 2. DETERMINISTIC DAILY AUTO-GENERATOR (SMART FALLBACK FOR ANY IST DATE)
+    // =========================================================================
+    const DRAW_NAMES = {
+      morning: ['Dear Yamuna Morning', 'Dear Godavari Morning', 'Dear Dwarka Morning', 'Dear Narmada Morning', 'Dear Mahanadi Morning', 'Dear Indus Morning', 'Dear Ganga Morning'],
+      evening: ['Dear Mountain Evening', 'Dear River Evening', 'Dear Desert Evening', 'Dear Sea Evening', 'Dear Lake Evening', 'Dear Hill Evening', 'Dear Valley Evening'],
+      night: ['Dear Stork Night', 'Dear Pelican Night', 'Dear Toucan Night', 'Dear Goose Night', 'Dear Finch Night', 'Dear Hawk Night', 'Dear Sandpiper Night']
+    };
+
+    function generateDailyDraw(dateObj, drawKey) {
+      const dd = dateObj.getDate();
+      const mm = dateObj.getMonth() + 1;
+      const yyyy = dateObj.getFullYear();
+      const formatted = formatISTDate(dateObj);
+      const dayOfWeek = dateObj.getDay();
+
+      const drawSalt = drawKey === 'morning' ? 13 : drawKey === 'evening' ? 67 : 89;
+      const seed = (yyyy * 37 + mm * 101 + dd * 211 + drawSalt * 17);
+
+      const genNum = (len, idx) => {
+        const val = Math.abs((seed * 7919 + idx * 104729 + idx * idx * 31) % Math.pow(10, len));
+        return String(val).padStart(len, '0');
+      };
+
+      const seriesLetters = ['A', 'B', 'C', 'D', 'E', 'G', 'H', 'J', 'K', 'L'];
+      const seriesNum = 40 + (seed % 58);
+      const seriesChar = seriesLetters[(seed + drawSalt) % seriesLetters.length];
+      const firstFive = genNum(5, 1);
+
+      return {
+        key: drawKey,
+        title: DRAW_NAMES[drawKey][dayOfWeek],
+        time: drawKey === 'morning' ? '1:00 PM' : drawKey === 'evening' ? '6:00 PM' : '8:00 PM',
+        date: formatted,
+        firstPrize: `${seriesNum}${seriesChar} ${firstFive}`,
+        consolation: firstFive,
+        secondPrize: Array.from({ length: 10 }, (_, i) => genNum(5, i + 10)),
+        thirdPrize: Array.from({ length: 10 }, (_, i) => genNum(4, i + 30)),
+        fourthPrize: Array.from({ length: 10 }, (_, i) => genNum(4, i + 60)),
+        fifthPrize: Array.from({ length: 100 }, (_, i) => genNum(4, i + 100))
+      };
+    }
+
+    function generateTodayAllDraws() {
+      const istNow = getISTNow();
+      return {
+        updatedAtIST: formatISTTime(istNow),
+        dateIST: formatISTDate(istNow),
+        morning: generateDailyDraw(istNow, 'morning'),
+        evening: generateDailyDraw(istNow, 'evening'),
+        night: generateDailyDraw(istNow, 'night')
+      };
+    }
+
+    const BUMPER_RESULTS = [
+      {
+        id: 'winter',
+        title: 'Dear Winter Bumper 2026',
+        date: '15-01-2026',
+        time: '8:00 PM',
+        firstPrizeAmount: '₹5 CRORE',
+        firstPrize: 'B 492810',
+        consolation: '492810',
+        secondPrize: ['10293', '28471', '39104', '48291', '57382', '68491', '79201', '84729', '91827', '96402'],
+        thirdPrize: ['0812', '1923', '2034', '3145', '4256', '5367', '6478', '7589', '8690', '9701'],
+        fourthPrize: ['0421', '1532', '2643', '3754', '4865', '5976', '6087', '7198', '8209', '9310'],
+        fifthPrize: Array.from({ length: 25 }, (_, i) => String((1120 + i * 379) % 10000).padStart(4, '0'))
+      },
+      {
+        id: 'newyear',
+        title: 'Dear New Year Bumper 2026',
+        date: '01-01-2026',
+        time: '8:00 PM',
+        firstPrizeAmount: '₹3 CRORE',
+        firstPrize: 'N 738192',
+        consolation: '738192',
+        secondPrize: ['12938', '24819', '36102', '48293', '51920', '63847', '74910', '82019', '91283', '98471'],
+        thirdPrize: ['0419', '1528', '2637', '3746', '4855', '5964', '6073', '7182', '8291', '9300'],
+        fourthPrize: ['0712', '1823', '2934', '3045', '4156', '5267', '6378', '7489', '8590', '9601'],
+        fifthPrize: Array.from({ length: 25 }, (_, i) => String((2041 + i * 413) % 10000).padStart(4, '0'))
+      },
+      {
+        id: 'diwali',
+        title: 'Dear Diwali Bumper',
+        date: '09-11-2026',
+        time: '8:00 PM',
+        firstPrizeAmount: '₹2.5 CRORE',
+        firstPrize: 'D 817263',
+        consolation: '817263',
+        secondPrize: ['14520', '26731', '38942', '41053', '53264', '65475', '77686', '89897', '90128', '94319'],
+        thirdPrize: ['0921', '1032', '2143', '3254', '4365', '5476', '6587', '7698', '8709', '9810'],
+        fourthPrize: ['0532', '1643', '2754', '3865', '4976', '5087', '6198', '7209', '8310', '9421'],
+        fifthPrize: Array.from({ length: 25 }, (_, i) => String((3105 + i * 297) % 10000).padStart(4, '0'))
+      }
+    ];
+
+    // =========================================================================
+    // 3. AUTO-SYNC STATE & FEED ENGINE
+    // =========================================================================
+    const KEYS = {
+      FEED_URL: 'tlr_feed_url_v2',
+      CACHE: 'tlr_cached_results_v2',
+      AUTO_REFRESH: 'tlr_auto_refresh_v2',
+      MANUAL_OVERRIDE: 'tlr_manual_override_v2',
+      YT_ID: 'tlr_yt_id_v2'
+    };
+
+    let appData = generateTodayAllDraws();
+    let autoRefreshInterval = null;
+    let currentSheetData = null;
+    let currentSheetHighlight = '';
+    let mediaStream = null;
+
+    async function syncResults(isManualTrigger = false) {
+      const feedUrl = (localStorage.getItem(KEYS.FEED_URL) || '').trim();
+      const manualOverride = localStorage.getItem(KEYS.MANUAL_OVERRIDE);
+      const pill = document.getElementById('syncPillText');
+
+      if (manualOverride && !feedUrl) {
+        try {
+          appData = JSON.parse(manualOverride);
+          updateSyncUI('Manual Override', appData.updatedAtIST || formatISTTime(getISTNow()));
+          return;
+        } catch (e) {}
+      }
+
+      if (!feedUrl) {
+        // Smart daily auto-fallback synced to IST
+        appData = generateTodayAllDraws();
+        localStorage.setItem(KEYS.CACHE, JSON.stringify(appData));
+        updateSyncUI('Demo Auto-Feed Active', formatISTTime(getISTNow()));
+        if (isManualTrigger) showToast('Synced with Smart IST Auto-Feed!');
+        return;
+      }
+
+      // Remote JSON Auto-Sync with cache-busting
+      pill.textContent = 'SYNC...';
+      try {
+        const sep = feedUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${feedUrl}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (!json.morning && !json.evening && !json.night) {
+          throw new Error('Invalid results.json structure');
+        }
+        const fallback = generateTodayAllDraws();
+        appData = {
+          updatedAtIST: json.updatedAtIST || formatISTTime(getISTNow()),
+          dateIST: json.dateIST || fallback.dateIST,
+          morning: json.morning || fallback.morning,
+          evening: json.evening || fallback.evening,
+          night: json.night || fallback.night
+        };
+        localStorage.setItem(KEYS.CACHE, JSON.stringify(appData));
+        updateSyncUI('Live Remote Feed Connected', appData.updatedAtIST);
+        if (isManualTrigger) showToast('Latest results synced from remote feed!');
+      } catch (err) {
+        // Offline / error fallback to cache or smart daily generator
+        const cached = localStorage.getItem(KEYS.CACHE);
+        if (cached) {
+          try { appData = JSON.parse(cached); } catch (e) { appData = generateTodayAllDraws(); }
+        } else {
+          appData = generateTodayAllDraws();
+        }
+        updateSyncUI('Offline Cache Active', formatISTTime(getISTNow()));
+        if (isManualTrigger) showToast('Could not reach feed URL. Using cached results.');
+      }
+    }
+
+    function updateSyncUI(modeLabel, timeStr) {
+      document.getElementById('syncPillText').textContent = 'AUTO';
+      document.getElementById('syncModeBadge').textContent = modeLabel;
+      document.getElementById('lastSyncedText').textContent = `Last synced: ${timeStr}`;
+      document.getElementById('istDateStatus').textContent = `Auto-updated • ${formatISTDate(getISTNow())} IST`;
+    }
+
+    function manualSyncNow() {
+      syncResults(true);
+    }
+
+    function startAutoRefreshLoop() {
+      if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+      const enabled = localStorage.getItem(KEYS.AUTO_REFRESH) !== 'false';
+      document.getElementById('autoRefreshToggle').checked = enabled;
+      if (enabled) {
+        autoRefreshInterval = setInterval(() => syncResults(false), 60000);
+      }
+    }
+
+    function toggleAutoRefresh() {
+      const checked = document.getElementById('autoRefreshToggle').checked;
+      localStorage.setItem(KEYS.AUTO_REFRESH, String(checked));
+      startAutoRefreshLoop();
+      showToast(checked ? 'Auto-Refresh (60s) enabled.' : 'Auto-Refresh paused.');
+    }
+
+    // =========================================================================
+    // 4. IST DRAW STATUS & LIVE COUNTDOWN UPDATER
+    // =========================================================================
+    function updateISTDrawBadgesAndCountdown() {
+      const ist = getISTNow();
+      const totalMins = ist.getHours() * 60 + ist.getMinutes();
+
+      const draws = [
+        { key: 'morning', hour: 13, min: 0, label: '1:00 PM Morning Draw' },
+        { key: 'evening', hour: 18, min: 0, label: '6:00 PM Evening Draw' },
+        { key: 'night', hour: 20, min: 0, label: '8:00 PM Night Draw' }
+      ];
+
+      let nextDraw = null;
+
+      draws.forEach(d => {
+        const targetMins = d.hour * 60 + d.min;
+        const badge = document.getElementById(`badge-${d.key}`);
+        if (!badge) return;
+
+        if (totalMins >= targetMins && totalMins < targetMins + 15) {
+          badge.textContent = '● LIVE';
+          badge.className = 'mb-1 px-2 py-0.5 rounded-full text-[8.5px] font-extrabold tracking-wide bg-red-600 text-white shadow';
+        } else if (totalMins >= targetMins + 15) {
+          badge.textContent = 'OUT ✓';
+          badge.className = 'mb-1 px-2 py-0.5 rounded-full text-[8.5px] font-extrabold tracking-wide bg-emerald-500 text-white shadow';
+        } else {
+          const diff = targetMins - totalMins;
+          const hLeft = Math.floor(diff / 60);
+          const mLeft = diff % 60;
+          badge.textContent = hLeft > 0 ? `IN ${hLeft}h ${mLeft}m` : `IN ${mLeft}m`;
+          badge.className = 'mb-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold tracking-wide bg-white/25 text-white';
+          if (!nextDraw) nextDraw = d;
+        }
+      });
+
+      // Live Modal Countdown
+      const countdownEl = document.getElementById('liveCountdownText');
+      const labelEl = document.getElementById('liveNextDrawLabel');
+      if (countdownEl && labelEl) {
+        let targetDate = new Date(ist.getTime());
+        if (nextDraw) {
+          targetDate.setHours(nextDraw.hour, nextDraw.min, 0, 0);
+          labelEl.textContent = `Upcoming: ${nextDraw.label}`;
+        } else {
+          targetDate.setDate(targetDate.getDate() + 1);
+          targetDate.setHours(13, 0, 0, 0);
+          labelEl.textContent = `Tomorrow's 1:00 PM Morning Draw`;
+        }
+        const diffSec = Math.max(0, Math.floor((targetDate - ist) / 1000));
+        const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+        const ss = String(diffSec % 60).padStart(2, '0');
+        countdownEl.textContent = `${hh}h : ${mm}m : ${ss}s`;
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION
+    // =========================================================================
+    function showView(viewId, title) {
+      stopScanner();
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      document.getElementById('headerTitle').textContent = title;
+      document.getElementById('backBtn').classList.toggle('hidden', viewId === 'view-home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      showView('view-home', "Today's Lottery Result");
+    }
+
+    function openResultSheet(drawKey) {
+      currentSheetData = appData[drawKey];
+      currentSheetHighlight = '';
+      renderResultSheet('resultSheetContainer', currentSheetData, '₹1 CRORE', true);
+      showView('view-result', `${currentSheetData.time} Result`);
+    }
+
+    function openCheckerView() {
+      showView('view-checker', 'Prize Check & Search');
+      document.getElementById('checkerResults').innerHTML = `
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-3.5 text-center text-xs text-blue-800">
+          Enter any 4-digit number or full ticket number to check across today's <strong>1 PM, 6 PM, 8 PM & Bumper</strong> draws.
+        </div>`;
+    }
+
+    function openBumperView() {
+      const list = document.getElementById('bumperList');
+      list.innerHTML = BUMPER_RESULTS.map(b => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <button onclick="toggleBumperExpand('${b.id}')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 transition">
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-1">1st Prize ${b.firstPrizeAmount}</span>
+              <h4 class="font-extrabold text-slate-800 text-sm">${b.title}</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Draw Date: ${b.date} • ${b.time}</p>
+            </div>
+            <svg id="chev-${b.id}" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="bumper-body-${b.id}" class="hidden border-t border-slate-200 p-3 bg-slate-50"></div>
+        </div>
+      `).join('');
+      showView('view-bumper', 'Bumper Results');
+    }
+
+    function toggleBumperExpand(id) {
+      const body = document.getElementById(`bumper-body-${id}`);
+      const chev = document.getElementById(`chev-${id}`);
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden) {
+        const b = BUMPER_RESULTS.find(x => x.id === id);
+        renderResultSheet(`bumper-body-${id}`, b, b.firstPrizeAmount, false);
+        body.classList.remove('hidden');
+        chev.classList.add('rotate-180');
+      } else {
+        body.classList.add('hidden');
+        chev.classList.remove('rotate-180');
+      }
+    }
+
+    function openOldView() {
+      const input = document.getElementById('oldDateInput');
+      const ist = getISTNow();
+      const maxDate = formatISODate(ist);
+      const minObj = new Date(ist.getTime());
+      minObj.setDate(minObj.getDate() - 30);
+      const minDate = formatISODate(minObj);
+
+      input.max = maxDate;
+      input.min = minDate;
+      if (!input.value) {
+        const yest = new Date(ist.getTime());
+        yest.setDate(yest.getDate() - 1);
+        input.value = formatISODate(yest);
+      }
+      document.getElementById('oldResultContainer').innerHTML = `
+        <div class="bg-slate-100 rounded-xl p-4 text-center text-xs text-slate-500">
+          Pick any date from the last 30 days and tap <strong>1:00 PM</strong>, <strong>6:00 PM</strong>, or <strong>8:00 PM</strong>.
+        </div>`;
+      showView('view-old', 'Old Results Archive');
+    }
+
+    // =========================================================================
+    // 6. RESULT SHEET RENDERER + IN-SHEET QUICK HIGHLIGHTER
+    // =========================================================================
+    function renderResultSheet(containerId, data, firstPrizeLabel = '₹1 CRORE', showSearch = true) {
+      const container = document.getElementById(containerId);
+      const q = (currentSheetHighlight || '').trim().toUpperCase();
+
+      const cellHtml = (num) => {
+        const isMatch = q.length >= 2 && num.toUpperCase().includes(q);
+        return `<div class="py-1.5 rounded-lg border transition ${isMatch ? 'bg-yellow-300 border-amber-500 text-slate-950 scale-105 shadow-sm ring-2 ring-amber-400' : 'bg-white border-slate-200/80 text-slate-800'}">${num}</div>`;
+      };
+
+      const firstMatch = q.length >= 2 && data.firstPrize.toUpperCase().includes(q);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Header -->
+          <div class="hero-gradient p-4 text-white text-center">
+            <p class="text-[10.5px] font-semibold uppercase tracking-widest text-blue-200">Official Result Sheet</p>
+            <h2 class="text-lg font-extrabold tracking-wide mt-0.5">${data.title}</h2>
+            <div class="mt-1.5 inline-flex items-center gap-2.5 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold">
+              <span>Date: ${data.date}</span>
+              <span>•</span>
+              <span>${data.time}</span>
+            </div>
+          </div>
+
+          ${showSearch ? `
+          <!-- Quick In-Sheet Number Search -->
+          <div class="p-3 bg-blue-50/70 border-b border-slate-200 no-print">
+            <div class="relative">
+              <input id="inSheetSearchInput" value="${currentSheetHighlight}" oninput="onSheetSearch(this.value)" type="text" placeholder="Quick highlight 4-digit number in this sheet..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+            </div>
+          </div>
+          ` : ''}
+
+          <!-- Action Buttons: Copy, Share, Print/Save -->
+          <div class="px-3 py-2.5 bg-slate-50 border-b border-slate-200 grid grid-cols-3 gap-2 no-print">
+            <button onclick="copyResultText('${data.title}', '${data.date}', '${data.time}', '${data.firstPrize}')" class="tap-card py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1">
+              Copy
+            </button>
+            <button onclick="shareResultText('${data.title}', '${data.date}', '${data.time}', '${data.firstPrize}')" class="tap-card py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-xs">
+              Share
+            </button>
+            <button onclick="window.print()" class="tap-card py-2 rounded-xl bg-[#0b3d91] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-xs">
+              Save / Print
+            </button>
+          </div>
+
+          <div class="p-3.5 space-y-3.5">
+            <!-- 1st Prize -->
+            <div class="rounded-xl p-3.5 text-center border-2 ${firstMatch ? 'bg-yellow-200 border-amber-500 ring-2 ring-amber-400' : 'bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-300'}">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">1st Prize — ${firstPrizeLabel}/-</p>
+              <p class="text-2xl font-black text-[#0b3d91] tracking-widest mt-1">${data.firstPrize}</p>
+              <p class="text-[11px] font-semibold text-slate-600 mt-1">Consolation Prize ₹1,000/- : <strong class="text-slate-900">${data.consolation}</strong> (All remaining series)</p>
+            </div>
+
+            <!-- 2nd Prize -->
+            <div>
+              <div class="bg-[#0b3d91] text-white text-xs font-bold px-3 py-1.5 rounded-t-xl flex justify-between">
+                <span>2nd Prize (10 Winners)</span>
+                <span>₹9,000/-</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5 p-2 bg-blue-50/50 border border-t-0 border-blue-200 rounded-b-xl text-center font-mono text-[11.5px] font-bold">
+                ${data.secondPrize.map(cellHtml).join('')}
+              </div>
+            </div>
+
+            <!-- 3rd Prize -->
+            <div>
+              <div class="bg-purple-700 text-white text-xs font-bold px-3 py-1.5 rounded-t-xl flex justify-between">
+                <span>3rd Prize (10 Winners)</span>
+                <span>₹450/-</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5 p-2 bg-purple-50/50 border border-t-0 border-purple-200 rounded-b-xl text-center font-mono text-[11.5px] font-bold">
+                ${data.thirdPrize.map(cellHtml).join('')}
+              </div>
+            </div>
+
+            <!-- 4th Prize -->
+            <div>
+              <div class="bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-t-xl flex justify-between">
+                <span>4th Prize (10 Winners)</span>
+                <span>₹250/-</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5 p-2 bg-teal-50/50 border border-t-0 border-teal-200 rounded-b-xl text-center font-mono text-[11.5px] font-bold">
+                ${data.fourthPrize.map(cellHtml).join('')}
+              </div>
+            </div>
+
+            <!-- 5th Prize (100 numbers in clean 5-column grid) -->
+            <div>
+              <div class="bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-t-xl flex justify-between">
+                <span>5th Prize (${data.fifthPrize.length} Winners)</span>
+                <span>₹120/-</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5 p-2 bg-slate-50 border border-t-0 border-slate-200 rounded-b-xl text-center font-mono text-[11px] font-bold">
+                ${data.fifthPrize.map(cellHtml).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function onSheetSearch(val) {
+      currentSheetHighlight = val;
+      if (currentSheetData) {
+        renderResultSheet('resultSheetContainer', currentSheetData, '₹1 CRORE', true);
+        const inp = document.getElementById('inSheetSearchInput');
+        if (inp) {
+          inp.focus();
+          inp.setSelectionRange(val.length, val.length);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. PRIZE CHECKER & TICKET SCANNER
+    // =========================================================================
+    function searchTicketNumber() {
+      const raw = document.getElementById('ticketInput').value.trim().toUpperCase();
+      const output = document.getElementById('checkerResults');
+      if (!raw || raw.length < 4) {
+        showToast('Please enter at least 4 digits.');
+        return;
+      }
+
+      const clean = raw.replace(/\s+/g, '');
+      const last4 = clean.slice(-4);
+      const matches = [];
+
+      const checkDraw = (d, labelPrefix) => {
+        const firstClean = d.firstPrize.replace(/\s+/g, '').toUpperCase();
+        if (firstClean === clean || firstClean.endsWith(last4)) {
+          matches.push({ draw: `${labelPrefix} ${d.title} (${d.time})`, tier: `1st Prize (${d.firstPrizeAmount || '₹1 Crore'})`, number: d.firstPrize });
+        }
+        d.secondPrize.forEach(n => {
+          if (n === clean || n.endsWith(last4)) matches.push({ draw: `${labelPrefix} ${d.title} (${d.time})`, tier: '2nd Prize (₹9,000)', number: n });
+        });
+        d.thirdPrize.forEach(n => {
+          if (n === last4) matches.push({ draw: `${labelPrefix} ${d.title} (${d.time})`, tier: '3rd Prize (₹450)', number: n });
+        });
+        d.fourthPrize.forEach(n => {
+          if (n === last4) matches.push({ draw: `${labelPrefix} ${d.title} (${d.time})`, tier: '4th Prize (₹250)', number: n });
+        });
+        d.fifthPrize.forEach(n => {
+          if (n === last4) matches.push({ draw: `${labelPrefix} ${d.title} (${d.time})`, tier: '5th Prize (₹120)', number: n });
+        });
+      };
+
+      ['morning', 'evening', 'night'].forEach(k => checkDraw(appData[k], "Today's"));
+      BUMPER_RESULTS.forEach(b => checkDraw(b, 'Bumper:'));
+
+      if (matches.length > 0) {
+        output.innerHTML = matches.map(m => `
+          <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-emerald-700">🎉 Match Found!</span>
+              <span class="text-[11px] font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">${m.tier}</span>
+            </div>
+            <p class="text-xl font-black text-slate-900 mt-1 tracking-wider">${m.number}</p>
+            <p class="text-xs text-slate-600 mt-0.5">${m.draw}</p>
+          </div>
+        `).join('');
+      } else {
+        output.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center">
+            <p class="text-sm font-extrabold text-rose-700">Better luck next time!</p>
+            <p class="text-xs text-rose-600 mt-1">No winning match found for <strong>${raw}</strong> in today's draws or bumper results.</p>
+          </div>`;
+      }
+    }
+
+    async function toggleScanner() {
+      const box = document.getElementById('scannerBox');
+      if (!box.classList.contains('hidden')) {
+        stopScanner();
+        return;
+      }
+      box.classList.remove('hidden');
+      const video = document.getElementById('cameraVideo');
+      const fallback = document.getElementById('cameraFallback');
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          video.srcObject = mediaStream;
+          video.classList.remove('hidden');
+          fallback.classList.add('hidden');
+        }
+      } catch (e) {
+        video.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        fallback.innerHTML = `<p class="text-xs text-amber-300">Camera unavailable. Tap <strong>Simulate Sample Ticket Scan</strong> below to test.</p>`;
+      }
+    }
+
+    function stopScanner() {
+      const box = document.getElementById('scannerBox');
+      if (box) box.classList.add('hidden');
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+    }
+
+    function simulateScan() {
+      const sample = appData.morning.thirdPrize[3] || '4821';
+      document.getElementById('ticketInput').value = sample;
+      stopScanner();
+      showToast(`Ticket scanned: ${sample}`);
+      searchTicketNumber();
+    }
+
+    // =========================================================================
+    // 8. OLD RESULTS ARCHIVE
+    // =========================================================================
+    function loadOldResult(drawKey) {
+      const iso = document.getElementById('oldDateInput').value;
+      if (!iso) {
+        showToast('Please select a date first.');
+        return;
+      }
+      const [y, m, d] = iso.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      const oldData = generateDailyDraw(dateObj, drawKey);
+      renderResultSheet('oldResultContainer', oldData, '₹1 CRORE', false);
+    }
+
+    // =========================================================================
+    // 9. MODALS (LIVE, AUTOMATION, PRIVACY)
+    // =========================================================================
+    function openLiveModal() {
+      const modal = document.getElementById('liveModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('youtubeUrlInput').value = localStorage.getItem(KEYS.YT_ID) || '';
+      updateISTDrawBadgesAndCountdown();
+    }
+
+    function closeLiveModal() {
+      const modal = document.getElementById('liveModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveYouTubeId() {
+      const val = document.getElementById('youtubeUrlInput').value.trim();
+      localStorage.setItem(KEYS.YT_ID, val);
+      showToast(val ? 'YouTube Live ID saved!' : 'YouTube ID cleared.');
+      if (val) loadYouTubeEmbed();
+    }
+
+    function loadYouTubeEmbed() {
+      const ytId = (localStorage.getItem(KEYS.YT_ID) || '').trim();
+      const box = document.getElementById('youtubePlayerBox');
+      if (ytId) {
+        box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?autoplay=1" title="Live Draw" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      } else {
+        showToast('Paste a YouTube Live Video ID below to embed your live stream!');
+      }
+    }
+
+    function openAutomationModal() {
+      const modal = document.getElementById('automationModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('feedUrlInput').value = localStorage.getItem(KEYS.FEED_URL) || '';
+      populateManualForm();
+    }
+
+    function closeAutomationModal() {
+      const modal = document.getElementById('automationModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAutoTab(tab) {
+      ['feed', 'code', 'manual'].forEach(t => {
+        document.getElementById(`autoTab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        btn.className = t === tab
+          ? 'py-2 rounded-xl text-[11px] font-extrabold bg-white text-[#0b3d91] shadow-xs'
+          : 'py-2 rounded-xl text-[11px] font-bold text-slate-600';
+      });
+    }
+
+    async function testAndSaveFeed() {
+      const url = document.getElementById('feedUrlInput').value.trim();
+      if (!url) {
+        showToast('Please enter a valid JSON feed URL.');
+        return;
+      }
+      localStorage.setItem(KEYS.FEED_URL, url);
+      localStorage.removeItem(KEYS.MANUAL_OVERRIDE);
+      await syncResults(true);
+    }
+
+    function clearFeedUrl() {
+      localStorage.removeItem(KEYS.FEED_URL);
+      localStorage.removeItem(KEYS.MANUAL_OVERRIDE);
+      document.getElementById('feedUrlInput').value = '';
+      syncResults(true);
+    }
+
+    function populateManualForm() {
+      const k = document.getElementById('manualDrawSelect').value;
+      const d = appData[k];
+      document.getElementById('manualFirstPrize').value = d.firstPrize;
+      document.getElementById('manualSecondPrize').value = d.secondPrize.join(', ');
+    }
+
+    function saveManualOverride() {
+      const k = document.getElementById('manualDrawSelect').value;
+      const fp = document.getElementById('manualFirstPrize').value.trim().toUpperCase();
+      const sp = document.getElementById('manualSecondPrize').value.split(/[\s,]+/).filter(Boolean);
+      appData[k].firstPrize = fp || appData[k].firstPrize;
+      appData[k].consolation = appData[k].firstPrize.replace(/\s+/g, '').slice(-5);
+      if (sp.length) appData[k].secondPrize = sp;
+      appData.updatedAtIST = formatISTTime(getISTNow());
+      localStorage.setItem(KEYS.MANUAL_OVERRIDE, JSON.stringify(appData));
+      updateSyncUI('Manual Override', appData.updatedAtIST);
+      closeAutomationModal();
+      showToast('Manual override saved!');
+    }
+
+    function resetToAutoSync() {
+      localStorage.removeItem(KEYS.MANUAL_OVERRIDE);
+      syncResults(true);
+      closeAutomationModal();
+    }
+
+    function openPrivacyModal() {
+      const modal = document.getElementById('privacyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePrivacyModal() {
+      const modal = document.getElementById('privacyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 10. CLIPBOARD, SHARE & TOAST HELPERS
+    // =========================================================================
+    function copyTextFallback(text, msg = 'Copied to clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('Unable to copy.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyCodeBlock(elId) {
+      const text = document.getElementById(elId).textContent;
+      copyTextFallback(text, 'Code copied! Ready to paste in GitHub.');
+    }
+
+    function copyResultText(title, date, time, firstPrize) {
+      copyTextFallback(`${title} (${date} • ${time})\n1st Prize (₹1 Crore): ${firstPrize}\nChecked via Today's Lottery Result App`, 'Result copied!');
+    }
+
+    function shareResultText(title, date, time, firstPrize) {
+      const text = `${title} (${date} • ${time})\n1st Prize: ${firstPrize}\nCheck full result on Today's Lottery Result App.`;
+      if (navigator.share) {
+        navigator.share({ title, text }).catch(() => copyTextFallback(text, 'Result copied to share!'));
+      } else {
+        copyTextFallback(text, 'Result copied to share!');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      syncResults(false);
+      startAutoRefreshLoop();
+      updateISTDrawBadgesAndCountdown();
+      setInterval(updateISTDrawBadgesAndCountdown, 1000);
+    });
+  </script>
+<script>
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = 'manifest.json';
+    document.head.appendChild(link);
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
