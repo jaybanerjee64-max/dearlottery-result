@@ -1,48 +1,61 @@
 import json
-import re
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urljoin
-import fitz  # PyMuPDF
+import pymupdf
 import requests
-from bs4 import BeautifulSoup
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 IST = timezone(timedelta(hours=5, minutes=30))
 now_ist = datetime.now(IST)
 today_str = now_ist.strftime("%d-%m-%Y")
 ddmmyy = now_ist.strftime("%d%m%y")
+dd_mm_yyyy = now_ist.strftime("%d-%m-%Y")
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 }
 
+# Verified official PDF URL patterns for 1 PM, 6 PM, and 8 PM
+PDF_CANDIDATES = {
+    "pm1": [
+        f"https://www.nagalandlotteries.com/old_results/MN{ddmmyy}.PDF",
+        f"http://www.nagalandlotteries.com/old_results/MN{ddmmyy}.PDF",
+        f"https://www.nagalandlotteries.com/todays/MN{ddmmyy}.PDF",
+        f"https://www.nagalandlotteries.com/old_results/MD{ddmmyy}.PDF",
+        f"https://dearlottery.com.co/results/1pm-{dd_mm_yyyy}.official.pdf",
+    ],
+    "pm6": [
+        f"https://www.nagalandlotteries.com/old_results/DN{ddmmyy}.PDF",
+        f"http://www.nagalandlotteries.com/old_results/DN{ddmmyy}.PDF",
+        f"https://www.nagalandlotteries.com/todays/DN{ddmmyy}.PDF",
+        f"https://www.nagalandlotteries.com/old_results/DD{ddmmyy}.PDF",
+        f"https://dearlottery.com.co/results/6pm-{dd_mm_yyyy}.official.pdf",
+    ],
+    "pm8": [
+        f"https://www.nagalandlotteries.com/old_results/EN{ddmmyy}.PDF",
+        f"http://www.nagalandlotteries.com/old_results/EN{ddmmyy}.PDF",
+        f"https://www.nagalandlotteries.com/todays/EN{ddmmyy}.PDF",
+        f"https://www.nagalandlotteries.com/old_results/ED{ddmmyy}.PDF",
+        f"https://dearlottery.com.co/results/8pm-{dd_mm_yyyy}.official.pdf",
+    ]
+}
+
 def pdf_bytes_to_jpg(pdf_bytes, out_path):
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     page = doc.load_page(0)
     pix = page.get_pixmap(dpi=150)
     pix.save(out_path)
     doc.close()
 
-def fetch_pdf_links(page_url):
-    links = []
+def download_pdf(url):
     try:
-        r = requests.get(page_url, headers=HEADERS, timeout=20, verify=False)
-        if r.status_code == 200:
-            soup = BeautifulSoup(r.text, "html.parser")
-            for a in soup.find_all("a", href=True):
-                href = a["href"].strip()
-                if ".pdf" in href.lower():
-                    links.append((urljoin(page_url, href), a.get_text(" ", strip=True).lower()))
-    except Exception as e:
-        print(f"Page fetch warning ({page_url}): {e}")
-    return links
-
-def try_download_pdf(url):
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=25, verify=False)
+        r = requests.get(url, headers=HEADERS, timeout=20, verify=False)
         if r.status_code == 200 and r.content[:4] == b"%PDF":
             return r.content
+        print(f"  -> {r.status_code} ({url})")
     except Exception as e:
-        print(f"PDF fetch warning ({url}): {e}")
+        print(f"  -> Error ({url}): {e}")
     return None
 
 def main():
@@ -54,63 +67,14 @@ def main():
 
     data["updatedAt"] = now_ist.strftime("%d-%m-%Y %I:%M %p IST")
 
-    # Collect PDF links from official portals
-    all_links = []
-    for portal in [
-        "http://www.nagalandlotteries.com/",
-        "http://www.nagalandlotteries.com/todays.php",
-        "https://www.dearlotteries.com/",
-        "https://sikkimlotteries.com/"
-    ]:
-        all_links.extend(fetch_pdf_links(portal))
-
-    print(f"Found {len(all_links)} PDF links across official portals.")
-
-    # Direct official filename patterns + scraped link matching
-    patterns = {
-        "pm1": {
-            "direct": [
-                f"http://www.nagalandlotteries.com/todays/MD{ddmmyy}.PDF",
-                f"http://www.nagalandlotteries.com/todays/MN{ddmmyy}.PDF",
-            ],
-            "keys": ["1pm", "1 pm", "1:00", "morning", "md", "mn"]
-        },
-        "pm6": {
-            "direct": [
-                f"http://www.nagalandlotteries.com/todays/DD{ddmmyy}.PDF",
-                f"http://www.nagalandlotteries.com/todays/DN{ddmmyy}.PDF",
-            ],
-            "keys": ["6pm", "6 pm", "6:00", "evening", "day", "dd", "dn"]
-        },
-        "pm8": {
-            "direct": [
-                f"http://www.nagalandlotteries.com/todays/ED{ddmmyy}.PDF",
-                f"http://www.nagalandlotteries.com/todays/EN{ddmmyy}.PDF",
-                f"http://www.nagalandlotteries.com/todays/ND{ddmmyy}.PDF",
-            ],
-            "keys": ["8pm", "8 pm", "8:00", "night", "ed", "en", "nd"]
-        }
-    }
-
-    for key in ["pm1", "pm6", "pm8"]:
+    for key, urls in PDF_CANDIDATES.items():
+        print(f"Checking {key} for {today_str}...")
         pdf_bytes = None
-
-        # 1. Try scraped links matching this draw
-        for url, label in all_links:
-            combined = (url + " " + label).lower()
-            if any(k in combined for k in patterns[key]["keys"]):
-                pdf_bytes = try_download_pdf(url)
-                if pdf_bytes:
-                    print(f"[{key}] Downloaded from link: {url}")
-                    break
-
-        # 2. Fallback to direct official filename URLs
-        if not pdf_bytes:
-            for url in patterns[key]["direct"]:
-                pdf_bytes = try_download_pdf(url)
-                if pdf_bytes:
-                    print(f"[{key}] Downloaded from direct URL: {url}")
-                    break
+        for url in urls:
+            pdf_bytes = download_pdf(url)
+            if pdf_bytes:
+                print(f"[{key}] SUCCESS: {url}")
+                break
 
         if pdf_bytes:
             out_img = f"{key}.jpg"
@@ -122,8 +86,9 @@ def main():
             }
             print(f"[{key}] Saved {out_img}")
         else:
-            print(f"[{key}] No PDF found yet.")
-            if key not in data:
+            print(f"[{key}] Not published yet.")
+            # Clear stale/wrong pm8 rules file if no valid draw PDF exists yet
+            if key not in data or data[key].get("date") != today_str:
                 data[key] = {"date": today_str, "image": "", "updatedAt": 0}
 
     with open("results.json", "w", encoding="utf-8") as f:
