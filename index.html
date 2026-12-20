@@ -40,7 +40,6 @@
     .live-text span:first-child { font-size: 0.65rem; font-weight: 800; }
     .live-badge { background: #111827; color: #fff; font-size: 0.62rem; font-weight: 800; padding: 2px 5px; border-radius: 4px; margin-top: 2px; display: inline-flex; align-items: center; gap: 3px; }
     .live-badge::before { content: ""; width: 5px; height: 5px; background: #ef4444; border-radius: 50%; }
-
     .hero-mid svg { width: 54px; height: 68px; }
     .hero-right { text-align: right; }
     .hero-dear { font-size: 1.25rem; font-weight: 900; line-height: 1; }
@@ -76,76 +75,155 @@
       align-items: center;
     }
     .clock-card:active { transform: scale(0.96); }
-    .countdown-pill {
-      background: rgba(255, 255, 255, 0.22);
-      font-size: 0.66rem;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-      white-space: nowrap;
-    }
+    .countdown-pill { background: rgba(255, 255, 255, 0.22); font-size: 0.66rem; font-weight: 800; padding: 4px 8px; border-radius: 12px; margin-bottom: 10px; white-space: nowrap; }
     .countdown-pill.live { background: #22c55e; color: #fff; }
     .clock-svg { width: 72px; height: 72px; margin-bottom: 8px; }
     .clock-label { font-size: 0.8rem; font-weight: 900; letter-spacing: 0.5px; }
 
     /* Action Buttons */
     .action-btn {
-      width: 100%;
-      border: none;
-      border-radius: 16px;
-      padding: 15px 16px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      color: #fff;
-      cursor: pointer;
-      text-align: center;
-      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.2);
-      transition: transform 0.15s;
+      width: 100%; border: none; border-radius: 16px; padding: 15px 16px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 14px; color: #fff; cursor: pointer; text-align: center;
+      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.2); transition: transform 0.15s;
     }
     .action-btn:active { transform: scale(0.98); }
     .btn-search { background: linear-gradient(90deg, #8b5cf6 0%, #3b82f6 55%, #06b6d4 100%); }
     .btn-bumper { background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 55%, #8b5cf6 100%); }
     .btn-old { background: linear-gradient(90deg, #10b981 0%, #3b82f6 55%, #9333ea 100%); }
-    .action-icon { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .action-icon { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
     .action-text { flex: 1; font-size: 0.88rem; font-weight: 800; line-height: 1.25; padding-right: 24px; }
     .action-text .yellow { color: #fde047; display: block; font-size: 0.82rem; }
 
-    /* Disclaimer */
     .disclaimer { font-size: 0.72rem; color: #475569; line-height: 1.45; margin-top: 8px; text-align: center; }
     .disclaimer a { color: #1d4ed8; font-weight: 600; }
 
-    /* Modal */
-    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 460px;
-      max-height: 88vh;
-      border-radius: 22px 22px 0 0;
-      padding: 18px 16px 24px;
-      overflow-y: auto;
-      animation: slideUp 0.2s ease-out;
+    /* =========================================
+       FULL-SCREEN DEAR LOTTERY RESULT SHEET
+       ========================================= */
+    .sheet-overlay {
+      position: fixed; inset: 0; background: #111827; z-index: 200;
+      display: none; flex-direction: column; align-items: center; overflow-y: auto;
     }
-    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-overlay.open { display: flex; }
+
+    .sheet-topbar {
+      width: 100%; max-width: 480px; background: #0f2557; color: #fff;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .back-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .sheet-topbar span { font-size: 0.88rem; font-weight: 800; }
+
+    .poster {
+      width: 100%; max-width: 480px; background: #ffffff;
+      border: 2px solid #dc2626; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      margin-bottom: 20px; overflow: hidden;
+    }
+
+    /* Poster Top Header */
+    .p-header { display: flex; background: #e11d25; border-bottom: 3px solid #facc15; }
+    .p-left-crore {
+      width: 36%; background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+      padding: 8px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center;
+      border-right: 3px solid #dc2626;
+    }
+    .p-crore-top { display: flex; align-items: center; justify-content: center; gap: 2px; }
+    .p-crore-meta { font-size: 0.56rem; font-weight: 900; color: #1e1b4b; line-height: 1.1; text-align: left; }
+    .p-crore-one { font-size: 3.1rem; font-weight: 900; color: #1e1b4b; line-height: 0.85; }
+    .p-crore-word { font-size: 1.35rem; font-weight: 900; color: #1e1b4b; letter-spacing: 0.5px; margin-top: 2px; }
+    .p-seller-tag { background: #fff; color: #1e1b4b; font-size: 0.55rem; font-weight: 800; padding: 2px 4px; border-radius: 10px; border: 1px solid #1e1b4b; margin-top: 4px; }
+
+    .p-right-main { width: 64%; padding: 6px 8px; position: relative; color: #fff; text-align: center; }
+    .p-state-title { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 3px; padding-right: 32px; }
+    .p-time-badge {
+      position: absolute; top: 0; right: 0; background: #fef08a; color: #1d4ed8;
+      padding: 4px 8px; border-bottom-left-radius: 14px; text-align: center; line-height: 1;
+      border-left: 2px solid #dc2626; border-bottom: 2px solid #dc2626;
+    }
+    .p-time-badge b { font-size: 1.2rem; display: block; }
+    .p-time-badge small { font-size: 0.65rem; font-weight: 900; }
+
+    .p-dear-box {
+      background: linear-gradient(180deg, #1d4ed8, #1e3a8a);
+      border: 2px solid #fff; border-radius: 10px; padding: 4px 6px; margin: 2px 26px 6px 0;
+    }
+    .p-dear-title { font-size: 1.45rem; font-weight: 900; color: #fde047; line-height: 1; letter-spacing: 1px; }
+    .p-draw-sub { font-size: 0.68rem; font-weight: 800; color: #fff; text-transform: uppercase; margin-top: 2px; }
+
+    .p-date-strip { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 6px; }
+    .p-draw-no { background: #fef08a; color: #dc2626; font-size: 0.62rem; font-weight: 900; padding: 3px 6px; border-radius: 6px; }
+    .p-date-pill { background: #1d4ed8; color: #fff; font-size: 0.85rem; font-weight: 900; padding: 3px 10px; border-radius: 12px; border: 1.5px solid #fff; }
+    .p-mrp { background: #fef08a; color: #dc2626; font-size: 0.68rem; font-weight: 900; padding: 3px 6px; border-radius: 6px; }
+
+    .p-first-pill {
+      background: #fff; border: 3px solid #16a34a; border-radius: 12px;
+      padding: 4px 10px; color: #15803d; font-size: 1.55rem; font-weight: 900;
+      letter-spacing: 1.5px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Consolation Bar */
+    .p-cons {
+      background: #f8fafc; border-bottom: 2px solid #cbd5e1; padding: 5px 8px;
+      text-align: center; font-size: 0.68rem; font-weight: 800; color: #1e3a8a;
+    }
+    .p-cons span { color: #dc2626; font-size: 0.8rem; }
+
+    /* 2nd, 3rd, 4th Prize Rows */
+    .p-tier-row { display: flex; align-items: stretch; border-bottom: 2px solid #cbd5e1; }
+    .p-tier-badge {
+      width: 34%; padding: 8px 6px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center; color: #fff;
+    }
+    .tier-2 { background: linear-gradient(135deg, #dc2626, #4338ca); }
+    .tier-3 { background: linear-gradient(135deg, #16a34a, #14532d); }
+    .tier-4 { background: linear-gradient(135deg, #9f1239, #581c87); }
+    .p-tier-badge .t-rank { font-size: 0.68rem; font-weight: 900; color: #fde047; text-transform: uppercase; }
+    .p-tier-badge .t-amt { font-size: 1.05rem; font-weight: 900; line-height: 1.1; }
+    .p-tier-badge .t-sel { font-size: 0.56rem; opacity: 0.92; margin-top: 2px; }
+
+    .p-tier-nums {
+      width: 66%; padding: 6px 8px; display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 4px; align-items: center; background: #fff;
+    }
+    .p-num { text-align: center; font-size: 0.78rem; font-weight: 900; color: #111827; font-family: 'Courier New', monospace; }
+
+    /* 5th Prize Section */
+    .p-fifth-bar {
+      background: linear-gradient(90deg, #1d4ed8, #0284c7); color: #fff;
+      text-align: center; padding: 6px 8px; font-size: 0.78rem; font-weight: 900;
+    }
+    .p-fifth-bar span { color: #fde047; font-size: 0.88rem; }
+    .p-fifth-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #fff; padding: 6px 4px; gap: 3px 2px;
+    }
+    .p-fifth-num {
+      text-align: center; font-size: 0.76rem; font-weight: 800; color: #111827;
+      padding: 2px 0; border-bottom: 1px solid #f1f5f9; font-family: 'Courier New', monospace;
+    }
+    .p-empty { grid-column: 1 / -1; text-align: center; font-size: 0.78rem; color: #64748b; padding: 10px; font-weight: 700; }
+
+    /* Poster Footer */
+    .p-footer {
+      background: #e11d25; color: #fff; display: flex; align-items: center;
+      justify-content: space-between; padding: 6px 10px; font-weight: 900; font-size: 0.85rem;
+    }
+    .p-footer-mid { background: #fde047; color: #111827; padding: 3px 12px; border-radius: 6px; font-size: 0.95rem; }
+
+    /* Simple Search / Info Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: flex-end; justify-content: center; z-index: 150; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 460px; max-height: 85vh; border-radius: 22px 22px 0 0; padding: 18px 16px 24px; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
     .modal-head h3 { font-size: 1.05rem; font-weight: 800; color: #0f2557; }
     .close-btn { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
-    .prize-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
-    .prize-block.first { background: #fef2f2; border-color: #fecaca; text-align: center; }
-    .prize-label { font-size: 0.74rem; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 6px; }
-    .first-num { font-size: 1.55rem; font-weight: 900; color: #b91c1c; letter-spacing: 1.5px; }
-    .num-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { background: #fff; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 6px; font-size: 0.84rem; font-weight: 700; color: #1e293b; }
-    .chip.hit { background: #22c55e; color: #fff; border-color: #16a34a; }
     .search-input { width: 100%; padding: 11px 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; margin-bottom: 12px; }
     .official-btn { display: block; width: 100%; text-align: center; background: #1e3a8a; color: #fff; text-decoration: none; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; margin-top: 8px; }
+    .hit-box { background: #dcfce7; border: 1px solid #16a34a; color: #166534; padding: 10px; border-radius: 10px; margin-bottom: 8px; font-weight: 800; }
   </style>
 </head>
 <body>
+  <!-- HOME SCREEN (FIRST REFERENCE IMAGE) -->
   <div class="app">
     <div class="top-bar">
       <h1>Today's Lottery Result</h1>
@@ -155,7 +233,6 @@
       </div>
     </div>
 
-    <!-- Hero Banner -->
     <div class="hero" onclick="window.open('https://www.youtube.com/results?search_query=nagaland+state+lottery+live+draw+today', '_blank')">
       <div class="hero-left">
         <span class="hero-click">CLICK HERE</span>
@@ -189,13 +266,12 @@
       </div>
     </div>
 
-    <!-- Today's Results Section -->
     <div class="results-box">
       <h2>VIEW TODAY'S RESULTS</h2>
       <div class="update-line" id="date-line">Auto-updated • Loading IST...</div>
 
       <div class="clock-grid">
-        <div class="clock-card" onclick="openDraw('pm1')">
+        <div class="clock-card" onclick="openSheet('pm1')">
           <div class="countdown-pill" id="cd-pm1">--</div>
           <svg class="clock-svg" viewBox="0 0 100 100">
             <path d="M22 22 L12 12 M78 22 L88 12" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
@@ -209,7 +285,7 @@
           <div class="clock-label">MORNING</div>
         </div>
 
-        <div class="clock-card" onclick="openDraw('pm6')">
+        <div class="clock-card" onclick="openSheet('pm6')">
           <div class="countdown-pill" id="cd-pm6">--</div>
           <svg class="clock-svg" viewBox="0 0 100 100">
             <path d="M22 22 L12 12 M78 22 L88 12" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
@@ -223,7 +299,7 @@
           <div class="clock-label">EVENING</div>
         </div>
 
-        <div class="clock-card" onclick="openDraw('pm8')">
+        <div class="clock-card" onclick="openSheet('pm8')">
           <div class="countdown-pill" id="cd-pm8">--</div>
           <svg class="clock-svg" viewBox="0 0 100 100">
             <path d="M22 22 L12 12 M78 22 L88 12" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
@@ -239,7 +315,6 @@
       </div>
     </div>
 
-    <!-- Action Buttons -->
     <button class="action-btn btn-search" onclick="openSearch()">
       <div class="action-icon">🎯</div>
       <div class="action-text">PRIZE CHECK, SCAN<br>AND SEARCH NUMBERS</div>
@@ -250,7 +325,7 @@
       <div class="action-text"><span class="yellow">CLICK HERE TO VIEW</span>BUMPER RESULT</div>
     </button>
 
-   <button class="action-btn btn-old" onclick="openInfoModal('Old Results Archive', 'http://www.nagalandlotteries.com/')">
+    <button class="action-btn btn-old" onclick="openInfoModal('Old Results Archive', 'https://lotterysambadresult.in/oldresult.html')">
       <div class="action-icon">↺</div>
       <div class="action-text"><span class="yellow">CLICK HERE TO VIEW</span>OLD RESULT</div>
     </button>
@@ -263,11 +338,21 @@
     </div>
   </div>
 
-  <!-- Result / Search Modal -->
+  <!-- FULL-SCREEN DEAR LOTTERY RESULT SHEET (SECOND REFERENCE IMAGE) -->
+  <div class="sheet-overlay" id="sheet-overlay">
+    <div class="sheet-topbar">
+      <button class="back-btn" onclick="closeSheet()">← Back</button>
+      <span id="sheet-top-title">Result Sheet</span>
+      <button class="back-btn" onclick="loadResults(true)">↻</button>
+    </div>
+    <div class="poster" id="poster-content"></div>
+  </div>
+
+  <!-- SEARCH / INFO MODAL -->
   <div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="modal-head">
-        <h3 id="modal-title">Result</h3>
+        <h3 id="modal-title">Info</h3>
         <button class="close-btn" onclick="closeModal()">✕</button>
       </div>
       <div id="modal-body"></div>
@@ -275,7 +360,6 @@
   </div>
 
   <script>
-    // Clear any old service worker cache automatically
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
     }
@@ -288,6 +372,11 @@
       return new Date(utc + 5.5 * 3600000);
     }
 
+    function getTodayStr() {
+      const ist = getISTNow();
+      return `${String(ist.getDate()).padStart(2,'0')}/${String(ist.getMonth()+1).padStart(2,'0')}/${String(ist.getFullYear()).slice(-2)}`;
+    }
+
     function updateCountdowns() {
       const ist = getISTNow();
       const dd = String(ist.getDate()).padStart(2, '0');
@@ -295,13 +384,7 @@
       const yyyy = ist.getFullYear();
       document.getElementById('date-line').textContent = `Auto-updated • ${dd}-${mm}-${yyyy} IST`;
 
-      const draws = [
-        { id: 'cd-pm1', hour: 13 },
-        { id: 'cd-pm6', hour: 18 },
-        { id: 'cd-pm8', hour: 20 }
-      ];
-
-      draws.forEach(d => {
+      [{ id: 'cd-pm1', hour: 13 }, { id: 'cd-pm6', hour: 18 }, { id: 'cd-pm8', hour: 20 }].forEach(d => {
         const target = new Date(ist);
         target.setHours(d.hour, 0, 0, 0);
         const diffMs = target - ist;
@@ -322,46 +405,106 @@
       try {
         const res = await fetch('./results.json?t=' + Date.now(), { cache: 'no-store' });
         resultData = await res.json();
-        if (showAlert) alert('Results refreshed!');
+        if (showAlert) alert('Latest results synced!');
       } catch (e) {
         resultData = null;
       }
     }
 
-    function chips(arr, query = '') {
-      if (!arr || !arr.length) return '<span style="font-size:0.82rem;color:#64748b;">Awaiting official publication</span>';
-      return '<div class="num-grid">' + arr.map(n => {
-        const hit = query && n.toLowerCase().includes(query);
-        return `<span class="chip ${hit ? 'hit' : ''}">${n}</span>`;
-      }).join('') + '</div>';
+    function renderGrid(arr, cls) {
+      if (!arr || !arr.length) return `<div class="p-empty">Awaiting official draw update...</div>`;
+      return arr.map(n => `<div class="${cls}">${n}</div>`).join('');
     }
 
-    function openDraw(key) {
-      const labels = { pm1: '1:00 PM Morning Result', pm6: '6:00 PM Evening Result', pm8: '8:00 PM Night Result' };
-      const officialUrl = key === 'pm6' ? 'https://sikkimlotteries.com/' : 'http://www.nagalandlotteries.com/';
-      document.getElementById('modal-title').textContent = labels[key];
+    function openSheet(key) {
+      const meta = {
+        pm1: { timeNum: '1', timeTxt: '1 PM', state: 'NAGALAND STATE LOTTERIES', fallbackName: 'DEAR MORNING WEEKLY LOTTERY', url: 'http://www.nagalandlotteries.com/' },
+        pm6: { timeNum: '6', timeTxt: '6 PM', state: 'SIKKIM STATE LOTTERIES', fallbackName: 'DEAR EVENING WEEKLY LOTTERY', url: 'https://sikkimlotteries.com/' },
+        pm8: { timeNum: '8', timeTxt: '8 PM', state: 'NAGALAND STATE LOTTERIES', fallbackName: 'DEAR NIGHT WEEKLY LOTTERY', url: 'http://www.nagalandlotteries.com/' }
+      }[key];
 
-      if (!resultData || !resultData[key]) {
-        document.getElementById('modal-body').innerHTML = `<p style="margin-bottom:12px;">Latest draw is syncing. You can also view the official gazette sheet below:</p><a class="official-btn" href="${officialUrl}" target="_blank">Open Official Gazette Sheet ↗</a>`;
-      } else {
-        const d = resultData[key];
-        document.getElementById('modal-body').innerHTML = `
-          <div style="font-size:0.82rem;color:#475569;margin-bottom:10px;display:flex;justify-content:space-between;">
-            <strong>${d.drawName || 'Dear Lottery'}</strong>
-            <span>${d.date || resultData.updatedAt || ''}</span>
+      const d = (resultData && resultData[key]) ? resultData[key] : {};
+      const dateStr = d.date || getTodayStr();
+      const firstPrize = d.firstPrize || 'PENDING';
+      const consNum = firstPrize.includes(' ') ? firstPrize.split(' ')[1] : firstPrize;
+
+      document.getElementById('sheet-top-title').textContent = `${meta.timeTxt} Official Result Sheet`;
+      document.getElementById('poster-content').innerHTML = `
+        <div class="p-header">
+          <div class="p-left-crore">
+            <div class="p-crore-top">
+              <div class="p-crore-meta">1st<br>PRIZE<br>WINNER<br>AMOUNT<br>₹</div>
+              <div class="p-crore-one">1</div>
+            </div>
+            <div class="p-crore-word">CRORE</div>
+            <div class="p-seller-tag">For Seller Amount ₹5 Lakhs</div>
           </div>
-          <div class="prize-block first">
-            <div class="prize-label">1st Prize — ₹1 Crore</div>
-            <div class="first-num">${d.firstPrize || 'Pending'}</div>
+          <div class="p-right-main">
+            <div class="p-state-title">${meta.state}</div>
+            <div class="p-time-badge"><b>${meta.timeNum}</b><small>PM</small></div>
+            <div class="p-dear-box">
+              <div class="p-dear-title">DEAR</div>
+              <div class="p-draw-sub">${d.drawName || meta.fallbackName}</div>
+            </div>
+            <div class="p-date-strip">
+              <span class="p-draw-no">DAILY DRAW</span>
+              <span class="p-date-pill">${dateStr}</span>
+              <span class="p-mrp">M.R.P. ₹7</span>
+            </div>
+            <div class="p-first-pill">${firstPrize}</div>
           </div>
-          <div class="prize-block"><div class="prize-label">2nd Prize — ₹10,000</div>${chips(d.secondPrize)}</div>
-          <div class="prize-block"><div class="prize-label">3rd Prize — ₹500</div>${chips(d.thirdPrize)}</div>
-          <div class="prize-block"><div class="prize-label">4th Prize — ₹250</div>${chips(d.fourthPrize)}</div>
-          <div class="prize-block"><div class="prize-label">5th Prize — ₹120</div>${chips(d.fifthPrize)}</div>
-          <a class="official-btn" href="${officialUrl}" target="_blank">Verify on Official Gazette ↗</a>
-        `;
-      }
-      document.getElementById('modal-bg').classList.add('open');
+        </div>
+
+        <div class="p-cons">
+          Cons. Prize Amount for Winner <span>₹ 1000/-</span> for Seller <span>₹ 500/-</span> — <span>${consNum}</span> (All Remaining Serial &amp; Series of 1st Prize No.)
+        </div>
+
+        <div class="p-tier-row">
+          <div class="p-tier-badge tier-2">
+            <div class="t-rank">2nd Prize</div>
+            <div class="t-amt">₹10,000</div>
+            <div class="t-sel">for Seller ₹500/-</div>
+          </div>
+          <div class="p-tier-nums">${renderGrid(d.secondPrize, 'p-num')}</div>
+        </div>
+
+        <div class="p-tier-row">
+          <div class="p-tier-badge tier-3">
+            <div class="t-rank">3rd Prize</div>
+            <div class="t-amt">₹ 500/-</div>
+            <div class="t-sel">for Seller ₹50/-</div>
+          </div>
+          <div class="p-tier-nums">${renderGrid(d.thirdPrize, 'p-num')}</div>
+        </div>
+
+        <div class="p-tier-row">
+          <div class="p-tier-badge tier-4">
+            <div class="t-rank">4th Prize</div>
+            <div class="t-amt">₹ 250/-</div>
+            <div class="t-sel">for Seller ₹20/-</div>
+          </div>
+          <div class="p-tier-nums">${renderGrid(d.fourthPrize, 'p-num')}</div>
+        </div>
+
+        <div class="p-fifth-bar">
+          5th Prize Amount for Winner <span>₹ 120/-</span> for Seller <span>₹ 10/-</span>
+        </div>
+        <div class="p-fifth-grid">
+          ${renderGrid(d.fifthPrize, 'p-fifth-num')}
+        </div>
+
+        <div class="p-footer">
+          <span>${dateStr}</span>
+          <span class="p-footer-mid">${meta.timeTxt}</span>
+          <span>${dateStr}</span>
+        </div>
+      `;
+
+      document.getElementById('sheet-overlay').classList.add('open');
+    }
+
+    function closeSheet() {
+      document.getElementById('sheet-overlay').classList.remove('open');
     }
 
     function openSearch() {
@@ -390,9 +533,7 @@
             if (num.toLowerCase().includes(q)) hits.push(`${idx + 2}nd/th Prize: ${num}`);
           });
         });
-        if (hits.length) {
-          html += `<div class="prize-block first"><div class="prize-label">${k.toUpperCase()} MATCH FOUND!</div>${hits.join('<br>')}</div>`;
-        }
+        if (hits.length) html += `<div class="hit-box">${k.toUpperCase()} MATCH:<br>${hits.join('<br>')}</div>`;
       });
       out.innerHTML = html || '<p style="color:#dc2626;font-weight:700;">No match found in the currently loaded draws.</p>';
     }
@@ -400,7 +541,7 @@
     function openInfoModal(title, url) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = `
-        <p style="font-size:0.88rem;color:#334155;margin-bottom:14px;">View verified ${title.toLowerCase()} directly from the official state lottery portal:</p>
+        <p style="font-size:0.88rem;color:#334155;margin-bottom:14px;">View verified ${title.toLowerCase()} directly:</p>
         <a class="official-btn" href="${url}" target="_blank">Open ${title} ↗</a>
       `;
       document.getElementById('modal-bg').classList.add('open');
