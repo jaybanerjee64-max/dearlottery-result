@@ -97,9 +97,7 @@
     .disclaimer { font-size: 0.72rem; color: #475569; line-height: 1.45; margin-top: 8px; text-align: center; }
     .disclaimer a { color: #1d4ed8; font-weight: 600; }
 
-    /* =========================================
-       FULL-SCREEN DEAR LOTTERY RESULT SHEET
-       ========================================= */
+    /* Full-Screen Result Sheet Overlay */
     .sheet-overlay {
       position: fixed; inset: 0; background: #111827; z-index: 200;
       display: none; flex-direction: column; align-items: center; overflow-y: auto;
@@ -116,114 +114,21 @@
 
     .poster {
       width: 100%; max-width: 480px; background: #ffffff;
-      border: 2px solid #dc2626; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
       margin-bottom: 20px; overflow: hidden;
     }
 
-    /* Poster Top Header */
-    .p-header { display: flex; background: #e11d25; border-bottom: 3px solid #facc15; }
-    .p-left-crore {
-      width: 36%; background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
-      padding: 8px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center;
-      border-right: 3px solid #dc2626;
-    }
-    .p-crore-top { display: flex; align-items: center; justify-content: center; gap: 2px; }
-    .p-crore-meta { font-size: 0.56rem; font-weight: 900; color: #1e1b4b; line-height: 1.1; text-align: left; }
-    .p-crore-one { font-size: 3.1rem; font-weight: 900; color: #1e1b4b; line-height: 0.85; }
-    .p-crore-word { font-size: 1.35rem; font-weight: 900; color: #1e1b4b; letter-spacing: 0.5px; margin-top: 2px; }
-    .p-seller-tag { background: #fff; color: #1e1b4b; font-size: 0.55rem; font-weight: 800; padding: 2px 4px; border-radius: 10px; border: 1px solid #1e1b4b; margin-top: 4px; }
-
-    .p-right-main { width: 64%; padding: 6px 8px; position: relative; color: #fff; text-align: center; }
-    .p-state-title { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 3px; padding-right: 32px; }
-    .p-time-badge {
-      position: absolute; top: 0; right: 0; background: #fef08a; color: #1d4ed8;
-      padding: 4px 8px; border-bottom-left-radius: 14px; text-align: center; line-height: 1;
-      border-left: 2px solid #dc2626; border-bottom: 2px solid #dc2626;
-    }
-    .p-time-badge b { font-size: 1.2rem; display: block; }
-    .p-time-badge small { font-size: 0.65rem; font-weight: 900; }
-
-    .p-dear-box {
-      background: linear-gradient(180deg, #1d4ed8, #1e3a8a);
-      border: 2px solid #fff; border-radius: 10px; padding: 4px 6px; margin: 2px 26px 6px 0;
-    }
-    .p-dear-title { font-size: 1.45rem; font-weight: 900; color: #fde047; line-height: 1; letter-spacing: 1px; }
-    .p-draw-sub { font-size: 0.68rem; font-weight: 800; color: #fff; text-transform: uppercase; margin-top: 2px; }
-
-    .p-date-strip { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 6px; }
-    .p-draw-no { background: #fef08a; color: #dc2626; font-size: 0.62rem; font-weight: 900; padding: 3px 6px; border-radius: 6px; }
-    .p-date-pill { background: #1d4ed8; color: #fff; font-size: 0.85rem; font-weight: 900; padding: 3px 10px; border-radius: 12px; border: 1.5px solid #fff; }
-    .p-mrp { background: #fef08a; color: #dc2626; font-size: 0.68rem; font-weight: 900; padding: 3px 6px; border-radius: 6px; }
-
-    .p-first-pill {
-      background: #fff; border: 3px solid #16a34a; border-radius: 12px;
-      padding: 4px 10px; color: #15803d; font-size: 1.55rem; font-weight: 900;
-      letter-spacing: 1.5px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
-    }
-
-    /* Consolation Bar */
-    .p-cons {
-      background: #f8fafc; border-bottom: 2px solid #cbd5e1; padding: 5px 8px;
-      text-align: center; font-size: 0.68rem; font-weight: 800; color: #1e3a8a;
-    }
-    .p-cons span { color: #dc2626; font-size: 0.8rem; }
-
-    /* 2nd, 3rd, 4th Prize Rows */
-    .p-tier-row { display: flex; align-items: stretch; border-bottom: 2px solid #cbd5e1; }
-    .p-tier-badge {
-      width: 34%; padding: 8px 6px; display: flex; flex-direction: column;
-      justify-content: center; align-items: center; text-align: center; color: #fff;
-    }
-    .tier-2 { background: linear-gradient(135deg, #dc2626, #4338ca); }
-    .tier-3 { background: linear-gradient(135deg, #16a34a, #14532d); }
-    .tier-4 { background: linear-gradient(135deg, #9f1239, #581c87); }
-    .p-tier-badge .t-rank { font-size: 0.68rem; font-weight: 900; color: #fde047; text-transform: uppercase; }
-    .p-tier-badge .t-amt { font-size: 1.05rem; font-weight: 900; line-height: 1.1; }
-    .p-tier-badge .t-sel { font-size: 0.56rem; opacity: 0.92; margin-top: 2px; }
-
-    .p-tier-nums {
-      width: 66%; padding: 6px 8px; display: grid; grid-template-columns: repeat(5, 1fr);
-      gap: 4px; align-items: center; background: #fff;
-    }
-    .p-num { text-align: center; font-size: 0.78rem; font-weight: 900; color: #111827; font-family: 'Courier New', monospace; }
-
-    /* 5th Prize Section */
-    .p-fifth-bar {
-      background: linear-gradient(90deg, #1d4ed8, #0284c7); color: #fff;
-      text-align: center; padding: 6px 8px; font-size: 0.78rem; font-weight: 900;
-    }
-    .p-fifth-bar span { color: #fde047; font-size: 0.88rem; }
-    .p-fifth-grid {
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      background: #fff; padding: 6px 4px; gap: 3px 2px;
-    }
-    .p-fifth-num {
-      text-align: center; font-size: 0.76rem; font-weight: 800; color: #111827;
-      padding: 2px 0; border-bottom: 1px solid #f1f5f9; font-family: 'Courier New', monospace;
-    }
-    .p-empty { grid-column: 1 / -1; text-align: center; font-size: 0.78rem; color: #64748b; padding: 10px; font-weight: 700; }
-
-    /* Poster Footer */
-    .p-footer {
-      background: #e11d25; color: #fff; display: flex; align-items: center;
-      justify-content: space-between; padding: 6px 10px; font-weight: 900; font-size: 0.85rem;
-    }
-    .p-footer-mid { background: #fde047; color: #111827; padding: 3px 12px; border-radius: 6px; font-size: 0.95rem; }
-
-    /* Simple Search / Info Modal */
+    /* Info / Search Modal */
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: flex-end; justify-content: center; z-index: 150; }
     .modal-bg.open { display: flex; }
     .modal { background: #fff; width: 100%; max-width: 460px; max-height: 85vh; border-radius: 22px 22px 0 0; padding: 18px 16px 24px; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
     .modal-head h3 { font-size: 1.05rem; font-weight: 800; color: #0f2557; }
     .close-btn { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
-    .search-input { width: 100%; padding: 11px 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; margin-bottom: 12px; }
     .official-btn { display: block; width: 100%; text-align: center; background: #1e3a8a; color: #fff; text-decoration: none; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; margin-top: 8px; }
-    .hit-box { background: #dcfce7; border: 1px solid #16a34a; color: #166534; padding: 10px; border-radius: 10px; margin-bottom: 8px; font-weight: 800; }
   </style>
 </head>
 <body>
-  <!-- HOME SCREEN (FIRST REFERENCE IMAGE) -->
   <div class="app">
     <div class="top-bar">
       <h1>Today's Lottery Result</h1>
@@ -338,7 +243,7 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN DEAR LOTTERY RESULT SHEET (SECOND REFERENCE IMAGE) -->
+  <!-- Full-Screen Result Sheet -->
   <div class="sheet-overlay" id="sheet-overlay">
     <div class="sheet-topbar">
       <button class="back-btn" onclick="closeSheet()">← Back</button>
@@ -348,7 +253,7 @@
     <div class="poster" id="poster-content"></div>
   </div>
 
-  <!-- SEARCH / INFO MODAL -->
+  <!-- Info / Search Modal -->
   <div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="modal-head">
@@ -361,7 +266,9 @@
 
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        regs.forEach(function(r) { r.unregister(); });
+      });
     }
 
     let resultData = null;
@@ -372,19 +279,20 @@
       return new Date(utc + 5.5 * 3600000);
     }
 
-    function getTodayStr() {
-      const ist = getISTNow();
-      return `${String(ist.getDate()).padStart(2,'0')}/${String(ist.getMonth()+1).padStart(2,'0')}/${String(ist.getFullYear()).slice(-2)}`;
-    }
-
     function updateCountdowns() {
       const ist = getISTNow();
       const dd = String(ist.getDate()).padStart(2, '0');
       const mm = String(ist.getMonth() + 1).padStart(2, '0');
       const yyyy = ist.getFullYear();
-      document.getElementById('date-line').textContent = `Auto-updated • ${dd}-${mm}-${yyyy} IST`;
+      document.getElementById('date-line').textContent = 'Auto-updated • ' + dd + '-' + mm + '-' + yyyy + ' IST';
 
-      [{ id: 'cd-pm1', hour: 13 }, { id: 'cd-pm6', hour: 18 }, { id: 'cd-pm8', hour: 20 }].forEach(d => {
+      const draws = [
+        { id: 'cd-pm1', hour: 13 },
+        { id: 'cd-pm6', hour: 18 },
+        { id: 'cd-pm8', hour: 20 }
+      ];
+
+      draws.forEach(function(d) {
         const target = new Date(ist);
         target.setHours(d.hour, 0, 0, 0);
         const diffMs = target - ist;
@@ -395,13 +303,13 @@
         } else {
           const hrs = Math.floor(diffMs / 3600000);
           const mins = Math.floor((diffMs % 3600000) / 60000);
-          el.textContent = `IN ${hrs}h ${mins}m`;
+          el.textContent = 'IN ' + hrs + 'h ' + mins + 'm';
           el.classList.remove('live');
         }
       });
     }
 
-    async function loadResults(showAlert = false) {
+    async function loadResults(showAlert) {
       try {
         const res = await fetch('./results.json?t=' + Date.now(), { cache: 'no-store' });
         resultData = await res.json();
@@ -411,90 +319,68 @@
       }
     }
 
-    function renderGrid(arr, cls) {
-      if (!arr || !arr.length) return `<div class="p-empty">Awaiting official draw update...</div>`;
-      return arr.map(n => `<div class="${cls}">${n}</div>`).join('');
+    function handleImgError(imgEl) {
+      imgEl.outerHTML = '<div style="padding:24px;text-align:center;color:#334155;font-weight:700;">Result sheet is uploading. Please tap Refresh in a few minutes or check the official portal below.</div>';
     }
 
     function openSheet(key) {
-      const meta = {
+      const metaMap = {
         pm1: { timeTxt: '1:00 PM Morning', url: 'http://www.nagalandlotteries.com/' },
         pm6: { timeTxt: '6:00 PM Evening', url: 'https://sikkimlotteries.com/' },
         pm8: { timeTxt: '8:00 PM Night', url: 'http://www.nagalandlotteries.com/' }
-      }[key];
-
+      };
+      const meta = metaMap[key];
       const d = (resultData && resultData[key]) ? resultData[key] : {};
-      document.getElementById('sheet-top-title').textContent = `${meta.timeTxt} Result Sheet`;
+
+      document.getElementById('sheet-top-title').textContent = meta.timeTxt + ' Result Sheet';
 
       if (d.image) {
-        const imgSrc = `./${d.image}?t=${d.updatedAt || Date.now()}`;
-        document.getElementById('poster-content').innerHTML = `
-          <img src="${imgSrc}" alt="${meta.timeTxt} Result Sheet"
-               style="width:100%;height:auto;display:block;"
-               onerror="this.outerHTML='<div style=padding:20px;text-align:center;color:#334155;font-weight:700;>Result sheet is uploading. Please check back in a few minutes.</div>'" />
-          <div style="padding:10px;background:#f8fafc;text-align:center;">
-            <a class="official-btn" href="${meta.url}" target="_blank">Verify on Official Gazette ↗</a>
-          </div>
-        `;
+        const imgSrc = './' + d.image + '?t=' + (d.updatedAt || Date.now());
+        document.getElementById('poster-content').innerHTML =
+          '<img src="' + imgSrc + '" alt="' + meta.timeTxt + ' Result Sheet" style="width:100%;height:auto;display:block;" onerror="handleImgError(this)" />' +
+          '<div style="padding:10px;background:#f8fafc;text-align:center;">' +
+          '<a class="official-btn" href="' + meta.url + '" target="_blank">Verify on Official Gazette ↗</a>' +
+          '</div>';
       } else {
-        document.getElementById('poster-content').innerHTML = `
-          <div style="padding:24px;text-align:center;color:#334155;">
-            <p style="font-weight:700;margin-bottom:12px;">${meta.timeTxt} result sheet is not published yet.</p>
-            <a class="official-btn" href="${meta.url}" target="_blank">Check Official Portal ↗</a>
-          </div>
-        `;
+        document.getElementById('poster-content').innerHTML =
+          '<div style="padding:24px;text-align:center;color:#334155;">' +
+          '<p style="font-weight:700;margin-bottom:12px;">' + meta.timeTxt + ' result sheet is not published yet.</p>' +
+          '<a class="official-btn" href="' + meta.url + '" target="_blank">Check Official Portal ↗</a>' +
+          '</div>';
       }
 
       document.getElementById('sheet-overlay').classList.add('open');
     }
+
+    function closeSheet() {
       document.getElementById('sheet-overlay').classList.remove('open');
     }
 
     function openSearch() {
-      document.getElementById('modal-title').textContent = 'Search Ticket Number';
-      document.getElementById('modal-body').innerHTML = `
-        <input class="search-input" id="ticket-q" placeholder="Enter last 4 or 5 digits (e.g. 83026)" oninput="runSearch()" />
-        <div id="search-out" style="font-size:0.86rem;color:#475569;">Type your ticket number to check across 1 PM, 6 PM & 8 PM draws.</div>
-      `;
+      document.getElementById('modal-title').textContent = 'Quick Draw Access';
+      document.getElementById('modal-body').innerHTML =
+        '<p style="font-size:0.88rem;color:#334155;margin-bottom:12px;">Select a draw below to open the full official result sheet and match your ticket number:</p>' +
+        '<button class="official-btn" onclick="closeModal(); openSheet(\'pm1\')">Open 1:00 PM Morning Sheet</button>' +
+        '<button class="official-btn" style="background:#d97706;" onclick="closeModal(); openSheet(\'pm6\')">Open 6:00 PM Evening Sheet</button>' +
+        '<button class="official-btn" style="background:#dc2626;" onclick="closeModal(); openSheet(\'pm8\')">Open 8:00 PM Night Sheet</button>';
       document.getElementById('modal-bg').classList.add('open');
-    }
-
-    function runSearch() {
-      const q = document.getElementById('ticket-q').value.trim().toLowerCase();
-      const out = document.getElementById('search-out');
-      if (q.length < 4) { out.innerHTML = 'Enter at least 4 digits to search.'; return; }
-      if (!resultData) { out.innerHTML = 'Results not loaded yet.'; return; }
-
-      let html = '';
-      ['pm1', 'pm6', 'pm8'].forEach(k => {
-        const d = resultData[k];
-        if (!d) return;
-        const hits = [];
-        if (d.firstPrize && d.firstPrize.toLowerCase().includes(q)) hits.push(`1st Prize: ${d.firstPrize}`);
-        ['secondPrize','thirdPrize','fourthPrize','fifthPrize'].forEach((p, idx) => {
-          (d[p] || []).forEach(num => {
-            if (num.toLowerCase().includes(q)) hits.push(`${idx + 2}nd/th Prize: ${num}`);
-          });
-        });
-        if (hits.length) html += `<div class="hit-box">${k.toUpperCase()} MATCH:<br>${hits.join('<br>')}</div>`;
-      });
-      out.innerHTML = html || '<p style="color:#dc2626;font-weight:700;">No match found in the currently loaded draws.</p>';
     }
 
     function openInfoModal(title, url) {
       document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = `
-        <p style="font-size:0.88rem;color:#334155;margin-bottom:14px;">View verified ${title.toLowerCase()} directly:</p>
-        <a class="official-btn" href="${url}" target="_blank">Open ${title} ↗</a>
-      `;
+      document.getElementById('modal-body').innerHTML =
+        '<p style="font-size:0.88rem;color:#334155;margin-bottom:14px;">View verified ' + title.toLowerCase() + ' directly:</p>' +
+        '<a class="official-btn" href="' + url + '" target="_blank">Open ' + title + ' ↗</a>';
       document.getElementById('modal-bg').classList.add('open');
     }
 
-    function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+    function closeModal() {
+      document.getElementById('modal-bg').classList.remove('open');
+    }
 
     updateCountdowns();
     setInterval(updateCountdowns, 30000);
-    loadResults();
+    loadResults(false);
   </script>
 </body>
 </html>
