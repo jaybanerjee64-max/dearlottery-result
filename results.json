@@ -1,0 +1,30 @@
+{
+  "date": "20 Dec 2026",
+  "pm1": {
+    "status": "Updating shortly after 1:00 PM IST",
+    "drawName": "Dear Wish",
+    "firstPrize": "Pending",
+    "secondPrize": [],
+    "thirdPrize": [],
+    "fourthPrize": [],
+    "fifthPrize": []
+  },
+  "pm6": {
+    "status": "19 Dec 2026 Result",
+    "drawName": "Dear Elite",
+    "firstPrize": "80J 54595",
+    "secondPrize": [],
+    "thirdPrize": [],
+    "fourthPrize": [],
+    "fifthPrize": []
+  },
+  "pm8": {
+    "status": "19 Dec 2026 Result",
+    "drawName": "Dear Lucky",
+    "firstPrize": "95H 83026",
+    "secondPrize": ["00765", "24508", "28990", "32764", "37584", "41213", "63945", "68478", "84019", "84755"],
+    "thirdPrize": ["1329", "2435", "4890", "5841", "6224", "6445", "6716", "7538", "8668", "9427"],
+    "fourthPrize": ["0821", "0943", "1228", "1992", "2414", "3251", "5674", "5813", "8561", "8664"],
+    "fifthPrize": []
+  }
+}
