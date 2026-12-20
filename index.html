@@ -6,234 +6,125 @@
   <title>Today's Lottery Result</title>
   <meta name="theme-color" content="#0f2557" />
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: #f4f6fb;
-      color: #1f2937;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 480px;
-    }
-
-    header {
-      background: linear-gradient(135deg, #0f2557, #1e3a8a);
-      color: #ffffff;
-      text-align: center;
-      padding: 22px 16px;
-      border-radius: 16px;
-      box-shadow: 0 6px 18px rgba(15, 37, 87, 0.2);
-      margin-bottom: 18px;
-    }
-
-    header h1 {
-      font-size: 1.4rem;
-      margin-bottom: 6px;
-      color: #facc15;
-    }
-
-    header p {
-      font-size: 0.9rem;
-      opacity: 0.9;
-    }
-
-    .date-badge {
-      display: inline-block;
-      margin-top: 10px;
-      background: rgba(255, 255, 255, 0.15);
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .card {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-      border-left: 5px solid #1e3a8a;
-    }
-
-    .card.pm6 {
-      border-left-color: #d97706;
-    }
-
-    .card.pm8 {
-      border-left-color: #dc2626;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .draw-time {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #0f2557;
-    }
-
-    .state-tag {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 12px;
-      background: #e0e7ff;
-      color: #1e3a8a;
-    }
-
-    .card.pm6 .state-tag {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .card.pm8 .state-tag {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .card p {
-      font-size: 0.88rem;
-      color: #4b5563;
-      margin-bottom: 14px;
-      line-height: 1.4;
-    }
-
-    .btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
-      background: #1e3a8a;
-      color: #ffffff;
-      font-weight: 600;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      transition: background 0.2s;
-    }
-
-    .card.pm6 .btn {
-      background: #d97706;
-    }
-
-    .card.pm8 .btn {
-      background: #dc2626;
-    }
-
-    .btn:active {
-      opacity: 0.85;
-    }
-
-    .info-box {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: #4b5563;
-      line-height: 1.5;
-      border: 1px solid #e5e7eb;
-    }
-
-    .info-box strong {
-      color: #111827;
-    }
-
-    .info-box a {
-      color: #1e3a8a;
-      text-decoration: underline;
-    }
-
-    footer {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 0.78rem;
-      color: #6b7280;
-    }
-
-    footer a {
-      color: #1e3a8a;
-      text-decoration: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; padding: 12px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 480px; }
+    header { background: linear-gradient(135deg, #0f2557, #1e3a8a); color: #fff; text-align: center; padding: 18px 14px; border-radius: 14px; margin-bottom: 12px; }
+    header h1 { font-size: 1.3rem; color: #facc15; margin-bottom: 4px; }
+    header .sub { font-size: 0.85rem; opacity: 0.9; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 10px 6px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; background: #e2e8f0; color: #334155; }
+    .tab.active.pm1 { background: #1e3a8a; color: #fff; }
+    .tab.active.pm6 { background: #d97706; color: #fff; }
+    .tab.active.pm8 { background: #dc2626; color: #fff; }
+    .search-box { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 12px; font-size: 0.95rem; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 12px; }
+    .draw-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.85rem; color: #475569; }
+    .prize-row { border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .p1 { background: #fef2f2; border: 1px solid #fecaca; }
+    .p1 .num { font-size: 1.4rem; font-weight: 800; color: #b91c1c; letter-spacing: 1px; }
+    .p-other { background: #f8fafc; border: 1px solid #e2e8f0; }
+    .prize-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: #475569; margin-bottom: 4px; }
+    .nums-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .num-chip { background: #fff; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 0.88rem; }
+    .match { background: #22c55e !important; color: #fff !important; border-color: #16a34a !important; }
+    .disclaimer { font-size: 0.74rem; color: #64748b; line-height: 1.45; background: #fff; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .disclaimer a { color: #1e3a8a; }
+    .refresh-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #0f2557; color: #fff; font-weight: 600; margin-bottom: 12px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="app">
     <header>
       <h1>Today's Lottery Result</h1>
-      <p>Direct links to official daily draw sheets</p>
-      <div class="date-badge" id="today-date">Loading date...</div>
+      <div class="sub" id="result-date">Loading...</div>
     </header>
 
-    <!-- 1:00 PM Draw -->
-    <div class="card pm1">
-      <div class="card-header">
-        <span class="draw-time">1:00 PM Morning Draw</span>
-        <span class="state-tag">Nagaland State</span>
-      </div>
-      <p>View the official 1:00 PM Dear Morning draw result directly from the Nagaland State Lotteries portal.</p>
-      <a class="btn" href="http://www.nagalandlotteries.com/" target="_blank" rel="noopener noreferrer">
-        Open 1 PM Official Result ↗
-      </a>
+    <div class="tabs">
+      <button class="tab pm1 active" onclick="showTab('pm1')">1 PM</button>
+      <button class="tab pm6" onclick="showTab('pm6')">6 PM</button>
+      <button class="tab pm8" onclick="showTab('pm8')">8 PM</button>
     </div>
 
-    <!-- 6:00 PM Draw -->
-    <div class="card pm6">
-      <div class="card-header">
-        <span class="draw-time">6:00 PM Evening Draw</span>
-        <span class="state-tag">Sikkim State</span>
-      </div>
-      <p>View the official 6:00 PM Dear Evening draw result directly from the Sikkim State Lotteries portal.</p>
-      <a class="btn" href="https://sikkimlotteries.com/" target="_blank" rel="noopener noreferrer">
-        Open 6 PM Official Result ↗
-      </a>
-    </div>
+    <input type="text" id="search" class="search-box" placeholder="Search ticket number (e.g. 83026 or 2435)" oninput="render()" />
 
-    <!-- 8:00 PM Draw -->
-    <div class="card pm8">
-      <div class="card-header">
-        <span class="draw-time">8:00 PM Night Draw</span>
-        <span class="state-tag">Nagaland State</span>
-      </div>
-      <p>View the official 8:00 PM Dear Night draw result directly from the Nagaland State Lotteries portal.</p>
-      <a class="btn" href="http://www.nagalandlotteries.com/" target="_blank" rel="noopener noreferrer">
-        Open 8 PM Official Result ↗
-      </a>
-    </div>
+    <div class="card" id="result-container">Loading latest results...</div>
 
-    <!-- Disclaimer & Policy Compliance -->
-    <div class="info-box">
-      <strong>Disclaimer:</strong> This app does not represent a government entity. Today's Lottery Result is an independent informational reference tool and is not affiliated with, endorsed by, or officially connected to any State Lottery Department or government agency. This app does not sell tickets, process payments, or facilitate gambling or betting. Always verify winning numbers directly against the official Government Gazette publications at
-      <a href="http://www.nagalandlotteries.com/" target="_blank" rel="noopener noreferrer">nagalandlotteries.com</a>
-      and
-      <a href="https://sikkimlotteries.com/" target="_blank" rel="noopener noreferrer">sikkimlotteries.com</a>.
-    </div>
+    <button class="refresh-btn" onclick="loadResults()">↻ Refresh Latest Results</button>
 
-    <footer>
-      <p><a href="./privacy.html">Privacy Policy</a></p>
-    </footer>
+    <div class="disclaimer">
+      <strong>Disclaimer:</strong> This app does not represent a government entity. Results are provided for informational reference only; always verify winning numbers directly with official gazette publications at
+      <a href="http://www.nagalandlotteries.com/" target="_blank">nagalandlotteries.com</a> and
+      <a href="https://sikkimlotteries.com/" target="_blank">sikkimlotteries.com</a>.
+    </div>
   </div>
 
   <script>
-    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', options);
+    let data = null;
+    let currentTab = 'pm1';
+
+    async function loadResults() {
+      document.getElementById('result-container').innerHTML = 'Loading latest results...';
+      try {
+        const res = await fetch('./results.json?t=' + Date.now(), { cache: 'no-store' });
+        data = await res.json();
+        document.getElementById('result-date').textContent = data.date || 'Today';
+        render();
+      } catch (e) {
+        document.getElementById('result-container').innerHTML = 'Unable to load results. Check your internet connection.';
+      }
+    }
+
+    function showTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.querySelector('.tab.' + tab).classList.add('active');
+      render();
+    }
+
+    function chipHtml(list, q) {
+      if (!list || !list.length) return '<span style="font-size:0.85rem;color:#64748b;">Pending update</span>';
+      return '<div class="nums-grid">' + list.map(n => {
+        const isMatch = q && n.toLowerCase().includes(q);
+        return `<span class="num-chip ${isMatch ? 'match' : ''}">${n}</span>`;
+      }).join('') + '</div>';
+    }
+
+    function render() {
+      if (!data) return;
+      const d = data[currentTab];
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const firstMatch = q && d.firstPrize.toLowerCase().includes(q);
+
+      document.getElementById('result-container').innerHTML = `
+        <div class="draw-meta">
+          <strong>${d.drawName || ''}</strong>
+          <span>${d.status || ''}</span>
+        </div>
+        <div class="prize-row p1">
+          <div class="prize-title">1st Prize (₹1 Crore)</div>
+          <div class="num ${firstMatch ? 'match' : ''}">${d.firstPrize || 'Pending'}</div>
+        </div>
+        <div class="prize-row p-other">
+          <div class="prize-title">2nd Prize (₹10,000)</div>
+          ${chipHtml(d.secondPrize, q)}
+        </div>
+        <div class="prize-row p-other">
+          <div class="prize-title">3rd Prize (₹500)</div>
+          ${chipHtml(d.thirdPrize, q)}
+        </div>
+        <div class="prize-row p-other">
+          <div class="prize-title">4th Prize (₹250)</div>
+          ${chipHtml(d.fourthPrize, q)}
+        </div>
+        <div class="prize-row p-other">
+          <div class="prize-title">5th Prize (₹120)</div>
+          ${chipHtml(d.fifthPrize, q)}
+        </div>
+      `;
+    }
+
+    loadResults();
   </script>
 </body>
 </html>
