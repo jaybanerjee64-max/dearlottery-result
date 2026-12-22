@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
 import pymupdf
@@ -21,48 +22,57 @@ HEADERS = {
 }
 
 PORTALS = [
-    "http://www.nagalandlotteries.com/",
     "https://www.nagalandlotteries.com/",
+    "http://www.nagalandlotteries.com/",
+    "https://www.nagalandlotteries.com/old_results.php",
     "http://www.nagalandlotteries.com/todays.php",
+    "https://lotterysambadresult.in/",
+    "https://dearlottery.in/result-today-1pm",
 ]
 
 PREFIX_MAP = {
-    "pm1": ("mn", "md"),
-    "pm6": ("dn", "dd"),
-    "pm8": ("en", "ed"),
+    "pm1": ("mn", "md", "1pm", "morning"),
+    "pm6": ("dn", "dd", "6pm", "evening", "day"),
+    "pm8": ("en", "ed", "8pm", "night"),
 }
 
 
 def build_candidates(dt):
     d = dt.strftime("%d%m%y")
-    d2 = dt.strftime("%d-%m-%Y")
-    return {
-        "pm1": [
-            f"https://www.nagalandlotteries.com/old_results/MN{d}.PDF",
-            f"http://www.nagalandlotteries.com/old_results/MN{d}.PDF",
-            f"https://www.nagalandlotteries.com/todays/MN{d}.PDF",
-            f"https://www.nagalandlotteries.com/old_results/MD{d}.PDF",
-            f"https://dearlottery.com.co/results/1pm-{d2}.official.pdf",
-        ],
-        "pm6": [
-            f"https://www.nagalandlotteries.com/old_results/DN{d}.PDF",
-            f"http://www.nagalandlotteries.com/old_results/DN{d}.PDF",
-            f"https://www.nagalandlotteries.com/todays/DN{d}.PDF",
-            f"https://www.nagalandlotteries.com/old_results/DD{d}.PDF",
-            f"https://dearlottery.com.co/results/6pm-{d2}.official.pdf",
-        ],
-        "pm8": [
-            f"https://www.nagalandlotteries.com/old_results/EN{d}.PDF",
-            f"http://www.nagalandlotteries.com/old_results/EN{d}.PDF",
-            f"https://www.nagalandlotteries.com/todays/EN{d}.PDF",
-            f"https://www.nagalandlotteries.com/old_results/ED{d}.PDF",
-            f"https://dearlottery.com.co/results/8pm-{d2}.official.pdf",
-        ],
+    d_dash = dt.strftime("%d-%m-%Y")
+    d_dot = dt.strftime("%d.%m.%Y")
+    bases = [
+        "https://www.nagalandlotteries.com/old_results",
+        "http://www.nagalandlotteries.com/old_results",
+        "https://www.nagalandlotteries.com/todays",
+        "http://www.nagalandlotteries.com/todays",
+    ]
+    codes = {
+        "pm1": ["MN", "MD"],
+        "pm6": ["DN", "DD"],
+        "pm8": ["EN", "ED"],
     }
+    out = {"pm1": [], "pm6": [], "pm8": []}
+    for key, prefs in codes.items():
+        for b in bases:
+            for p in prefs:
+                out[key].append(f"{b}/{p}{d}.PDF")
+                out[key].append(f"{b}/{p}{d}.pdf")
+        slot = {"pm1": "1pm", "pm6": "6pm", "pm8": "8pm"}[key]
+        out[key].extend([
+            f"https://dearlottery.com.co/results/{slot}-{d_dash}.official.pdf",
+            f"https://dearlottery.com.co/results/{slot}-{d_dot}.official.pdf",
+        ])
+    return out
 
 
-def fetch_dated_pdf_links(d_str):
+def fetch_pdf_links(dt):
+    d = dt.strftime("%d%m%y")
+    d_dash = dt.strftime("%d-%m-%Y")
+    d_dot = dt.strftime("%d.%m.%Y")
+    tokens = (d, d_dash, d_dot)
     found = []
+
     for portal in PORTALS:
         try:
             r = requests.get(portal, headers=HEADERS, timeout=15, verify=False)
@@ -71,13 +81,12 @@ def fetch_dated_pdf_links(d_str):
             soup = BeautifulSoup(r.text, "html.parser")
             for a in soup.find_all("a", href=True):
                 full = urljoin(portal, a["href"].strip())
-                fname = full.rsplit("/", 1)[-1].lower()
-                if (
-                    fname.endswith(".pdf")
-                    and d_str in fname
-                    and "rules" not in fname
-                    and "regulation" not in fname
-                ):
+                low = full.lower()
+                if ".pdf" not in low:
+                    continue
+                if any(bad in low for bad in ("rules", "regulation", "gazette-act")):
+                    continue
+                if any(t in low for t in tokens):
                     found.append(full)
         except Exception as e:
             print(f"Portal check warning ({portal}): {e}")
@@ -89,10 +98,26 @@ def download_pdf(url):
         r = requests.get(url, headers=HEADERS, timeout=20, verify=False)
         if r.status_code == 200 and r.content[:4] == b"%PDF":
             return r.content
-        print(f"  -> {r.status_code} ({url})")
     except Exception as e:
         print(f"  -> Error ({url}): {e}")
     return None
+
+
+def pdf_matches_date(pdf_bytes, dt):
+    targets = {
+        dt.strftime("%d.%m.%Y"),
+        dt.strftime("%d-%m-%Y"),
+        dt.strftime("%d/%m/%Y"),
+        dt.strftime("%d%m%y"),
+    }
+    try:
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+        text = doc.load_page(0).get_text("text") or ""
+        doc.close()
+        compact = re.sub(r"\s+", "", text)
+        return any(t in text or t in compact for t in targets)
+    except Exception:
+        return False
 
 
 def pdf_bytes_to_jpg(pdf_bytes, out_path):
@@ -103,18 +128,22 @@ def pdf_bytes_to_jpg(pdf_bytes, out_path):
     doc.close()
 
 
-def try_fetch_for_date(key, dt, extra_links):
+def try_fetch_for_date(key, dt, extra_links, strict_date=True):
     d = dt.strftime("%d%m%y")
     urls = list(build_candidates(dt)[key])
     for link in extra_links:
-        fname = link.rsplit("/", 1)[-1].lower()
-        if any(f"{p}{d}" in fname for p in PREFIX_MAP[key]) and link not in urls:
-            urls.append(link)
+        low = link.lower()
+        if any(p in low for p in PREFIX_MAP[key]) and link not in urls:
+            urls.insert(0, link)
 
     for url in urls:
         pdf_bytes = download_pdf(url)
-        if pdf_bytes:
-            return pdf_bytes, url
+        if not pdf_bytes:
+            continue
+        if strict_date and not pdf_matches_date(pdf_bytes, dt):
+            print(f"  -> Skipped (date mismatch inside PDF): {url}")
+            continue
+        return pdf_bytes, url
     return None, None
 
 
@@ -127,53 +156,49 @@ def main():
 
     data["updatedAt"] = now_ist.strftime("%d-%m-%Y %I:%M %p IST")
 
-    today_d = now_ist.strftime("%d%m%y")
-    yest_d = yest_ist.strftime("%d%m%y")
+    today_links = fetch_pdf_links(now_ist)
+    yest_links = []
     yest_str = yest_ist.strftime("%d-%m-%Y")
 
-    today_links = fetch_dated_pdf_links(today_d)
-    yest_links = []
-
-    print(f"Today dated PDF links found: {len(today_links)}")
-
     for key in ["pm1", "pm6", "pm8"]:
-        print(f"\nChecking {key} for today ({today_str})...")
-        pdf_bytes, hit_url = try_fetch_for_date(key, now_ist, today_links)
-
+        pdf_bytes, hit_url = try_fetch_for_date(key, now_ist, today_links, strict_date=True)
         if pdf_bytes:
             out_img = f"{key}.jpg"
             pdf_bytes_to_jpg(pdf_bytes, out_img)
             data[key] = {
                 "date": today_str,
+                "isToday": True,
                 "image": out_img,
                 "updatedAt": int(now_ist.timestamp()),
             }
-            print(f"[{key}] UPDATED today ({today_str}) from {hit_url}")
+            print(f"[{key}] TODAY ({today_str}) OK: {hit_url}")
             continue
 
-        # Keep whatever valid sheet is already saved instead of wiping it
         existing = data.get(key, {})
-        if existing.get("image"):
-            print(f"[{key}] Today's PDF not live yet; keeping saved {existing.get('date')} sheet.")
+        if existing.get("date") == today_str and existing.get("image"):
+            print(f"[{key}] Already has today's sheet.")
             continue
 
-        # If image was wiped out earlier, restore yesterday's valid draw PDF
         if not yest_links:
-            yest_links = fetch_dated_pdf_links(yest_d)
-        print(f"[{key}] Image empty; trying yesterday ({yest_str})...")
-        y_bytes, y_url = try_fetch_for_date(key, yest_ist, yest_links)
+            yest_links = fetch_pdf_links(yest_ist)
+        y_bytes, y_url = try_fetch_for_date(key, yest_ist, yest_links, strict_date=False)
         if y_bytes:
             out_img = f"{key}.jpg"
             pdf_bytes_to_jpg(y_bytes, out_img)
             data[key] = {
                 "date": yest_str,
+                "isToday": False,
                 "image": out_img,
                 "updatedAt": int(now_ist.timestamp()),
             }
-            print(f"[{key}] RESTORED yesterday ({yest_str}) from {y_url}")
+            print(f"[{key}] Fallback to yesterday ({yest_str}): {y_url}")
         else:
-            print(f"[{key}] No valid PDF found for today or yesterday.")
-            data[key] = {"date": today_str, "image": "", "updatedAt": 0}
+            data[key] = {
+                "date": today_str,
+                "isToday": False,
+                "image": existing.get("image", ""),
+                "updatedAt": existing.get("updatedAt", 0),
+            }
 
     with open("results.json", "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
