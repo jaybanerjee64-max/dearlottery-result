@@ -2,8 +2,9 @@
   "date": "20 Dec 2026",
   "pm1": {
     "date": "21-12-2026",
+    "isToday": false,
     "image": "pm1.jpg",
-    "updatedAt": 1797868438
+    "updatedAt": 1797951159
   },
   "pm6": {
     "date": "22-12-2026",
@@ -12,8 +13,9 @@
   },
   "pm8": {
     "date": "21-12-2026",
+    "isToday": false,
     "image": "pm8.jpg",
-    "updatedAt": 1797869614
+    "updatedAt": 1797951159
   },
-  "updatedAt": "22-12-2026 07:48 PM IST"
+  "updatedAt": "22-12-2026 08:22 PM IST"
 }
