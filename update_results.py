@@ -28,14 +28,14 @@ PORTALS = [
     "http://www.nagalandlotteries.com/todays.php",
     "https://www.nagalandlotteries.net/old-result/",
     "https://dearlottery.in/old-lottery-sambad",
-    "https://nagalandstatelottery.in/",
+    "https://dearresult.in/",
     "https://lotterysambadresult.in/",
 ]
 
 PREFIX_MAP = {
-    "pm1": ("mn", "md", "1pm", "morning"),
-    "pm6": ("dn", "dd", "6pm", "evening", "day"),
-    "pm8": ("en", "ed", "8pm", "night"),
+    "pm1": ("mn", "md", "1pm", "1-pm", "morning"),
+    "pm6": ("dn", "dd", "6pm", "6-pm", "evening", "day"),
+    "pm8": ("en", "ed", "8pm", "8-pm", "night"),
 }
 
 
@@ -73,12 +73,12 @@ def fetch_pdf_links(dt):
         dt.strftime("%d%m%y"),
         dt.strftime("%d-%m-%Y"),
         dt.strftime("%d.%m.%Y"),
+        dt.strftime("%d.%m.%y"),
     )
     found = []
     for portal in PORTALS:
         try:
             r = requests.get(portal, headers=HEADERS, timeout=15, verify=False)
-            print(f"[portal] {portal} -> HTTP {r.status_code}")
             if r.status_code != 200:
                 continue
             soup = BeautifulSoup(r.text, "html.parser")
@@ -101,9 +101,8 @@ def download_pdf(url):
         r = requests.get(url, headers=HEADERS, timeout=20, verify=False)
         if r.status_code == 200 and r.content[:4] == b"%PDF":
             return r.content
-        print(f"  -> {r.status_code} (not PDF): {url}")
-    except Exception as e:
-        print(f"  -> ERR: {url} ({e})")
+    except Exception:
+        pass
     return None
 
 
@@ -192,38 +191,4 @@ def main():
             print(f"[{key}] Already has today's sheet.")
             continue
 
-        if not yest_links:
-            yest_links = fetch_pdf_links(yest_ist)
-        y_bytes, y_url = try_fetch_for_date(key, yest_ist, yest_links, strict_date=False)
-        if y_bytes:
-            out_img = f"{key}.jpg"
-            pdf_bytes_to_jpg(y_bytes, out_img)
-            data[key] = {
-                "date": yest_str,
-                "isToday": False,
-                "image": out_img,
-                "updatedAt": int(now_ist.timestamp()),
-            }
-            print(f"[{key}] Fallback to yesterday ({yest_str}): {y_url}")
-        else:
-            print(f"[{key}] No PDF for {today_str} or {yest_str}; keeping existing.")
-            data[key] = {
-                "date": existing.get("date", today_str),
-                "isToday": existing.get("date") == today_str and bool(existing.get("image")),
-                "image": existing.get("image", ""),
-                "updatedAt": existing.get("updatedAt", 0),
-            }
-
-    for k in ["pm1", "pm6", "pm8"]:
-        entry = data.get(k, {})
-        print(
-            f"SUMMARY {k}: date={entry.get('date')} "
-            f"isToday={entry.get('isToday')} image={entry.get('image')}"
-        )
-
-    with open("results.json", "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
-
-
-if __name__ == "__main__":
-    main()
+        if not yest
