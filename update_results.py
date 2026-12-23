@@ -1,13 +1,14 @@
 import json
 import re
+import warnings
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
 import pymupdf
 import requests
-import urllib3
 from bs4 import BeautifulSoup
+from urllib3.exceptions import InsecureRequestWarning
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+warnings.simplefilter("ignore", InsecureRequestWarning)
 
 IST = timezone(timedelta(hours=5, minutes=30))
 now_ist = datetime.now(IST)
@@ -133,10 +134,16 @@ def pdf_matches_date(pdf_bytes, dt, url=""):
 
 def pdf_bytes_to_jpg(pdf_bytes, out_path):
     doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
-    page = doc.load_page(0)
-    pix = page.get_pixmap(dpi=150)
-    pix.save(out_path)
-    doc.close()
+    try:
+        page = doc.load_page(0)
+        pix = page.get_pixmap(dpi=150)
+        pix.save(out_path)
+        return True
+    except Exception as e:
+        print(f"[render] Failed {out_path}: {e}")
+        return False
+    finally:
+        doc.close()
 
 
 def try_fetch_for_date(key, dt, extra_links, strict_date=True):
@@ -175,15 +182,15 @@ def main():
         pdf_bytes, hit_url = try_fetch_for_date(key, now_ist, today_links, strict_date=True)
         if pdf_bytes:
             out_img = f"{key}.jpg"
-            pdf_bytes_to_jpg(pdf_bytes, out_img)
-            data[key] = {
-                "date": today_str,
-                "isToday": True,
-                "image": out_img,
-                "updatedAt": int(now_ist.timestamp()),
-            }
-            print(f"[{key}] TODAY ({today_str}) OK: {hit_url}")
-            continue
+            if pdf_bytes_to_jpg(pdf_bytes, out_img):
+                data[key] = {
+                    "date": today_str,
+                    "isToday": True,
+                    "image": out_img,
+                    "updatedAt": int(now_ist.timestamp()),
+                }
+                print(f"[{key}] TODAY ({today_str}) OK: {hit_url}")
+                continue
 
         existing = data.get(key, {})
         if existing.get("date") == today_str and existing.get("image"):
@@ -191,4 +198,36 @@ def main():
             print(f"[{key}] Already has today's sheet.")
             continue
 
-        if not yest
+        if not yest_links:
+            yest_links = fetch_pdf_links(yest_ist)
+        y_bytes, y_url = try_fetch_for_date(key, yest_ist, yest_links, strict_date=False)
+        if y_bytes:
+            out_img = f"{key}.jpg"
+            if pdf_bytes_to_jpg(y_bytes, out_img):
+                data[key] = {
+                    "date": yest_str,
+                    "isToday": False,
+                    "image": out_img,
+                    "updatedAt": int(now_ist.timestamp()),
+                }
+                print(f"[{key}] Fallback to yesterday ({yest_str}): {y_url}")
+                continue
+
+        print(f"[{key}] No PDF for {today_str} or {yest_str}; keeping existing.")
+        data[key] = {
+            "date": existing.get("date", today_str),
+            "isToday": False,
+            "image": existing.get("image", ""),
+            "updatedAt": existing.get("updatedAt", 0),
+        }
+
+    for k in ["pm1", "pm6", "pm8"]:
+        entry = data.get(k, {})
+        print(f"SUMMARY {k}: date={entry.get('date')} isToday={entry.get('isToday')} image={entry.get('image')}")
+
+    with open("results.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()
