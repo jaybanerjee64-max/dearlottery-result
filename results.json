@@ -1,22 +1,22 @@
 {
-  "date": "26 Dec 2026",
+  "date": "27 Dec 2026",
   "pm1": {
-    "date": "26-12-2026",
+    "date": "27-12-2026",
     "isToday": true,
     "image": "pm1.jpg",
-    "updatedAt": 1798300667
+    "updatedAt": 1798359759
   },
   "pm6": {
     "date": "26-12-2026",
-    "isToday": true,
+    "isToday": false,
     "image": "pm6.jpg",
-    "updatedAt": 1798300667
+    "updatedAt": 1798359759
   },
   "pm8": {
     "date": "26-12-2026",
-    "isToday": true,
+    "isToday": false,
     "image": "pm8.jpg",
-    "updatedAt": 1798300667
+    "updatedAt": 1798359759
   },
-  "updatedAt": "26-12-2026 09:27 PM IST"
+  "updatedAt": "27-12-2026 01:52 PM IST"
 }
